@@ -106,7 +106,7 @@ main{padding-top:18px}
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<aside class="sidebar"><div class="brand"><div class="brandmark" data-icon="wallet"></div><span>返现管理</span></div><div class="nav-label">运营工作台</div><nav aria-label="返现管理"><button class="nav-item active" aria-current="page" data-nav="overview" title="数据概览"><i data-icon="grid"></i><span>数据概览</span></button><button class="nav-item" data-nav="activities" title="返现活动"><i data-icon="gift"></i><span>返现活动</span></button><button class="nav-item" data-nav="applications" title="返现申请"><i data-icon="file"></i><span>返现申请</span></button><button class="nav-item" data-nav="payments" title="打款审核"><i data-icon="wallet"></i><span>打款审核</span></button><button class="nav-item" data-nav="risks" title="风险预警"><i data-icon="shield"></i><span>风险预警</span></button></nav><div class="nav-footer"><strong>运营后台 · 对比版</strong>PRD V1.3<br>本地示例，无真实资金操作</div></aside>
+<aside class="sidebar"><div class="brand"><div class="brandmark" data-icon="wallet"></div><span>返现管理</span></div><div class="nav-label">运营工作台</div><nav aria-label="返现管理"><button class="nav-item" data-nav="prd" title="PRD 说明"><i data-icon="file"></i><span>PRD 说明</span></button><button class="nav-item active" aria-current="page" data-nav="overview" title="数据概览"><i data-icon="grid"></i><span>数据概览</span></button><button class="nav-item" data-nav="activities" title="返现活动"><i data-icon="gift"></i><span>返现活动</span></button><button class="nav-item" data-nav="applications" title="返现申请"><i data-icon="file"></i><span>返现申请</span></button><button class="nav-item" data-nav="payments" title="打款审核"><i data-icon="wallet"></i><span>打款审核</span></button><button class="nav-item" data-nav="risks" title="风险预警"><i data-icon="shield"></i><span>风险预警</span></button></nav><div class="nav-footer"><strong>运营后台 · 对比版</strong>后台评审原型<br>本地示例，无真实资金操作</div></aside>
 <div class="workspace"><header class="topbar"><div class="crumb"><i data-icon="menu"></i><span>首页</span><span>/</span><span>返现管理</span><span>/</span><strong id="pageCrumb">数据概览</strong></div><div class="top-right"><span class="badge orange">示例数据</span><div class="avatar">管</div><span>管理员</span></div></header>
 <main id="main" aria-label="数据概览">
 <section class="panel filters" aria-labelledby="filterTitle"><h2 id="filterTitle" class="section-heading">筛选条件</h2><div class="filter-top"><div class="rangebar" id="ranges"><button data-range="today">本日</button><button data-range="yesterday">昨日</button><button data-range="week">近7天</button><button data-range="review" class="active">近45天</button><button data-range="month">本月</button><button data-range="lastmonth">上月</button><button data-range="custom">自定义</button></div><div class="daterange"><i data-icon="calendar"></i><input id="start" type="date" aria-label="开始日期" min="2026-10-01" max="2026-12-02"><span>至</span><input id="end" type="date" aria-label="结束日期" min="2026-10-01" max="2026-12-02"></div></div><div class="filter-bottom"><label class="field">所属团队<select id="team" aria-label="所属团队"><option value="">全部团队</option><option>惠省电商</option><option>芝麻团队</option><option>呆萌团队</option></select></label><label class="field">电商平台<select id="platform" aria-label="电商平台"><option value="">全部平台</option><option>淘宝</option><option>京东</option><option>拼多多</option></select></label><label class="field">管理模式<select id="mode" aria-label="管理模式"><option value="">全部模式</option><option>全托管</option><option>代理管</option></select></label><label class="field">小程序<select id="app" aria-label="小程序"><option value="">全部小程序</option><option>芝麻知妈</option><option>呆萌价</option></select></label><button class="reset" id="reset">重置</button><span class="filter-scope" id="updateTime">示例快照：2026-12-02 14:30 · 北京时间</span></div></section>
@@ -170,7 +170,7 @@ main{padding-top:18px}
   <div class="table-foot"><span id="tableCount"></span><div class="pager"><button id="prev" aria-label="上一页">上一页</button><button class="current" id="pageNumber" disabled>1</button><button id="next" aria-label="下一页">下一页</button><span>6条 / 页</span></div></div>
  </section>
 </section>
-<footer class="footnote"><span>评审原型 · 所有用户、订单及金额均为虚构示例，仅用于确认页面结构与交互</span><span>业务依据：返现优化 PRD V1.3</span></footer>
+<footer class="footnote"><span>评审原型 · 所有用户、订单及金额均为虚构示例，仅用于确认页面结构与交互</span><span>业务依据：返现运营后台 PRD</span></footer>
 </main><main id="admin-page" hidden></main></div>
 <div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1"><header class="drawer-head"><div><h2 id="drawerTitle"></h2><p class="paneldesc" id="drawerSubtitle"></p></div><button class="close" id="close" aria-label="关闭明细">×</button></header><div class="drawer-body" id="drawerBody"></div><footer class="drawer-footer"><span>示例记录 · 不连接业务接口</span><button class="btn" id="drawerClose">关闭</button></footer></section></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -562,7 +562,7 @@ function details(key){
  const scope=flow?`申请时间 ${state.start} 至 ${state.end} · 进度截至 ${today}`:scopeDescription();
  openDrawer(title,scope,back+applicationDetailsTable(list));
 }
-function definitions(){openDrawer('指标口径与统计说明','依据返现优化 PRD V1.3 · 评审建议',[
+function definitions(){openDrawer('指标口径与统计说明','返现运营后台 PRD · 统计口径',[
 ['各区域时间口径','期间发生统计按各事件发生日汇总，余额截至期末。同批申请追踪按所选期间的申请日期圈定订单，数据、资金趋势、运营表现与导出均追踪至当前。平台已打款的小计包含已扣回和待扣回，子行显示原始打款金额。待办仅统计筛选期间进入待打款或发生异常、当前仍待处理的订单。风险预警按所选期间触发统计。'],['申请订单与申请记录','申请订单数按平台＋订单号去重；记录次数包含失败后重新申请的示例尝试。用户数按小程序分别去重，未假设跨端统一身份。明确失败的旧申请不计为有效申请。'],['新增生效','资格通过，且确认收货满7天、无售后。本原型以申请后2天收货、收货后7天生效生成示例。人工修改不能跳过生效条件。'],['打款与扣回','打款成功以支付宝实际成功结果为准，打款审核通过不等于付款成功。每月21日结算时逐单全额扣回返现垫付款，再发放净收益。扣回与账户余额无关。期间统计按扣款发生日汇总，同批申请按所选申请日期圈定订单后追踪累计扣回；当前待扣回垫付款＝累计成功垫付－累计实际扣回。'],['资金与全额扣回','打款成功同时形成垫付款，合并展示。期初待扣回＋本期新增垫付－本期实际扣回＝期末待扣回。每笔垫付款在结算日一次性全额扣回。已扣回订单与实际扣回金额按同一扣款日期归期。'],['托管模式','资格均由系统自动审核。全托管自动确认，代理管由代理确认。示例记录保存执行时的模式；切换模式不改写旧记录。'],['风险预警','金额预警不阻止打款、不直接拉黑；打款后维权按PRD自动拉黑并保留资金记录。'],['原型边界','示例日期固定在2026年12月2日，所有订单与金额虚构。预警与风险等级为原型演示，使用示例数据。']].map(([t,p])=>`<div class="definition"><h3>${t}</h3><p>${p}</p></div>`).join(''));}
 function setRange(k){state.range=k;state.end=today;if(k==='today')state.start=today;else if(k==='yesterday')state.start=state.end=add(today,-1);else if(k==='week')state.start=add(today,-6);else if(k==='review')state.start=add(today,-44);else if(k==='month')state.start='2026-12-01';else if(k==='lastmonth'){state.start='2026-11-01';state.end='2026-11-30';}state.page=1;if(k==='custom'){$('#start').focus();toast('选择开始与结束日期后自动更新');}render();}
 $('#ranges').addEventListener('click',e=>{const b=e.target.closest('[data-range]');if(b)setRange(b.dataset.range)});
@@ -614,6 +614,7 @@ $('#definitions').onclick=definitions;$('#refresh').onclick=()=>{render();toast(
 };
 window.addEventListener('resize',()=>renderChart(analysisList()));
 </script>
+<script src="admin-prd.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>
