@@ -41,7 +41,7 @@
       }
       index++;
       return `${heading}<a class="nav-link" data-nav="${group.id}" href="#${group.id}/${group.pages[0].id}"><span class="nav-order">${String(index).padStart(2, "0")}</span>${escape(group.name)}<span class="nav-count">${String(group.pages.length).padStart(2, "0")}</span></a>`;
-    }).join("");
+    }).join("") + '<a class="nav-link" href="./admin-preview/">后台交互原型</a>';
   }
 
   function pageLead(label, title, description) {

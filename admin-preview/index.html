@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>返现管理 · 对比版</title>
+<style>
+:root{--blue:#1765e8;--blue-light:#edf4ff;--ink:#202c40;--muted:#68758a;--line:#e7ebf1;--bg:#f3f5f8;--green:#138569;--orange:#b76b0b;--red:#d23c42;--nav:#172435}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}button,input,select{font:inherit}button,a,select{touch-action:manipulation}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #83b2ff;outline-offset:3px}button{transition:background .16s,border-color .16s}button:disabled{cursor:default;opacity:.45}svg{display:block}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:.5px;font-weight:650}h2{font-size:16px;font-weight:650}a{color:var(--blue);text-decoration:none}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.sidebar{position:fixed;inset:0 auto 0 0;width:192px;background:var(--nav);color:#b8c4d4;display:flex;flex-direction:column;z-index:5}.brand{height:68px;display:flex;align-items:center;gap:11px;padding:0 23px;color:white;font-size:18px;font-weight:650;border-bottom:1px solid #ffffff10}.brandmark{width:29px;height:29px;background:#2876f0;color:white;display:grid;place-items:center;border-radius:8px}.nav-label{padding:27px 24px 12px;font-size:12px;color:#8d9bb0;letter-spacing:1.5px}.nav-item{border:0;background:transparent;color:inherit;width:100%;display:flex;gap:12px;align-items:center;padding:15px 24px;text-align:left;font-size:14px}.nav-item:hover{background:#ffffff08;color:white}.nav-item.active{background:#1765e8;color:white;box-shadow:inset 3px 0 #8ebcff}.nav-item .icon{width:17px;height:17px}.nav-footer{margin-top:auto;padding:20px 24px;border-top:1px solid #ffffff10;font-size:12px;color:#9aabc2}.nav-footer strong{display:block;color:#c6d2e2;font-weight:500;margin-bottom:5px}.workspace{margin-left:192px}.topbar{height:60px;display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid var(--line);padding:0 28px}.crumb{display:flex;align-items:center;gap:12px;color:var(--muted)}.crumb strong{color:#34415a;font-weight:500}.top-right{display:flex;align-items:center;gap:18px}.avatar{width:30px;height:30px;border-radius:50%;background:#edf2fa;display:grid;place-items:center;color:#526785;font-size:12px}.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;background:#edf4ff;color:#215eb7;font-size:12px;font-weight:500;white-space:nowrap}.badge.orange{background:#fff4df;color:#995800}.badge.green{background:#e9f7f1;color:#117155}.badge.red{background:#fff0f0;color:#be3138}.badge.gray{background:#f0f2f5;color:#657185}main{padding:25px 28px 22px;max-width:1900px;margin:auto}.titleline{display:flex;align-items:center;gap:12px}.subhead{color:var(--muted);font-size:13px;margin-top:6px}.actions{display:flex;gap:8px}.btn{border:1px solid #d9e0e9;background:white;color:#435168;border-radius:5px;min-height:34px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.btn:hover{border-color:#91b7f3;color:var(--blue);background:#fafcff}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn.primary:hover{background:#1158ce}.btn .icon{width:15px;height:15px}.panel{background:white;border:1px solid var(--line);border-radius:8px}.filters{padding:16px 20px;margin-bottom:20px}.filter-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.rangebar{display:flex;gap:3px;align-items:center;flex-wrap:wrap}.rangebar button{border:0;background:transparent;padding:6px 12px;color:#5e6b80;border-radius:4px}.rangebar button.active{color:var(--blue);background:var(--blue-light);font-weight:600}.daterange{display:flex;align-items:center;gap:8px;color:#758096}.daterange input{border:0;background:transparent;color:#435168;padding:4px 0;width:124px;font-size:13px}.filter-bottom{border-top:1px solid #f0f2f6;margin-top:13px;padding-top:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.field{display:flex;gap:9px;align-items:center;color:#5a6679}.field select{min-width:120px;max-width:180px;border:1px solid #dce2ea;background:white;border-radius:4px;padding:6px 28px 6px 10px;color:#354258;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='%23717e92' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}.reset{border:0;background:none;color:var(--blue);padding:6px 4px}.filter-scope{font-size:12px;color:var(--muted);margin-left:auto}.section-kickers{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:9px}.kicker{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.kicker small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}.kicker:before{content:"";width:3px;height:13px;background:var(--blue);border-radius:2px}.kicker.funding:before{background:#7663cd}.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:20px}.metric{background:white;border:1px solid var(--line);border-radius:7px;text-align:left;padding:17px 16px 14px;position:relative;color:inherit;min-height:149px}.metric:hover{border-color:#9dbef3;background:#fcfdff}.metric-label{color:#5d6a80;font-size:13px;display:flex;align-items:center;gap:6px}.metric-value{display:block;font-size:29px;line-height:1.4;font-weight:650;letter-spacing:-.8px;margin:7px 0;font-variant-numeric:tabular-nums;white-space:nowrap}.metric-value i{font-size:16px;font-style:normal;font-weight:500;margin-right:3px;letter-spacing:0}.metric-detail{font-size:12px;color:var(--muted)}.metric-detail strong{font-weight:500;color:#42526b}.metric.funding{background:#fcfcff}.metric.emphasis{border-color:#cbdcf8;background:#f8fbff}.metric.emphasis .metric-value{color:var(--blue)}.metric.warn .metric-value{color:var(--orange)}.mini-line{width:100%;height:15px;margin-top:8px}.todo{padding:17px 20px;margin-bottom:20px;display:flex;align-items:center;gap:22px}.todo-title{min-width:95px}.tiny{font-size:12px;color:var(--muted)}.todo-items{flex:1;display:grid;grid-template-columns:repeat(4,1fr)}.todo-item{border:0;background:none;padding:0 20px;text-align:left;border-left:1px solid var(--line);color:var(--ink)}.todo-item:hover .todo-label{color:var(--blue)}.todo-label{font-size:13px;color:#5b687c}.todo-value{font-size:22px;font-weight:650;margin-right:5px;font-variant-numeric:tabular-nums}.todo-line{margin-top:3px;display:flex;align-items:baseline;gap:5px}.todo-value.alert{color:var(--orange)}.todo-unit{color:var(--muted);font-size:12px}.todo-amount{font-size:12px;color:#65748a;margin-left:auto}.charts{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-bottom:20px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 0}.paneldesc{font-size:12px;color:var(--muted);margin-top:4px}.segmented{display:flex;padding:3px;background:#f2f4f7;border-radius:5px;gap:2px;flex:none}.segmented button{border:0;background:none;color:#67748a;padding:4px 11px;border-radius:4px;font-size:12px}.segmented button.active{background:white;color:var(--blue);box-shadow:0 1px 4px #1c334115}.chart-meta{display:flex;align-items:center;gap:15px;padding:15px 20px 0;font-size:12px;color:#627088}.legend{display:flex;align-items:center;gap:6px}.swatch{width:8px;height:8px;border-radius:2px;display:inline-block;background:var(--blue)}.swatch.teal{background:#29a28c}.chart-frame{padding:8px 14px 0;position:relative}.chart-frame svg{width:100%;height:218px;overflow:visible}.chart-insight{background:#f8fafc;padding:9px 14px;margin:2px 20px 16px;border-radius:4px;color:#56657c;font-size:12px}.chart-insight strong{color:#283d5b;font-weight:500}.chart-table{padding:0 20px 14px;font-size:12px;color:var(--muted)}.chart-table summary{cursor:pointer}.chart-table table{width:100%;margin-top:8px}.chart-table td,.chart-table th{padding:5px 9px;text-align:right;font-weight:400}.flow{padding:16px 20px 18px}.table-panel{margin-bottom:20px;overflow:hidden}.table-tools{display:flex;align-items:center;gap:10px}.table-tools select{border:0;color:#63718a;background:white;font-size:12px;padding:5px;max-width:170px}.table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}.data-table th{padding:12px 16px;background:#f7f9fc;color:#66748b;font-size:12px;text-align:right;font-weight:500;border-bottom:1px solid var(--line)}.data-table td{padding:14px 16px;text-align:right;border-bottom:1px solid #edf0f5;font-variant-numeric:tabular-nums}.data-table th:first-child,.data-table td:first-child{text-align:left;padding-left:20px}.data-table tbody tr:hover{background:#fafcff}.cell-title{color:#34435a;font-weight:500}.cell-sub{display:block;font-size:12px;color:#788499;margin-top:3px}.number-blue{color:var(--blue);font-weight:600}.number-orange{color:var(--orange)}.link-btn{border:0;background:none;padding:4px 0;color:var(--blue);font-size:12px}.table-foot{padding:13px 20px;display:flex;align-items:center;justify-content:space-between;color:#758096;font-size:12px}.pager{display:flex;gap:6px;align-items:center}.pager button{border:1px solid #dce3ed;background:white;padding:3px 10px;border-radius:4px;color:#53647e}.pager button.current{color:var(--blue);border-color:#91b7f3;background:#eff5ff}.bottom-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px}.risk-cards{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 20px;gap:12px}.risk-card{border:1px solid var(--line);background:white;text-align:left;padding:12px 13px;border-radius:5px;color:inherit}.risk-card:hover{background:#fffaf2;border-color:#e4c190}.risk-card span{font-size:12px;color:#66758b}.risk-card strong{display:block;font-size:25px;font-weight:600;margin:5px 0;color:#a35c0a}.risk-card small{font-size:12px;color:#718099}.risk-bottom{border-top:1px solid var(--line);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#6b778b;font-size:12px}.aging{padding:16px 20px 17px}.aging-row{display:flex;align-items:center;gap:10px;margin-bottom:13px}.aging-label{width:86px;color:#66748a;font-size:12px}.aging-bar{height:7px;background:#f0f3f8;flex:1;border-radius:3px;overflow:hidden}.aging-bar i{height:100%;background:#9b90cb;display:block}.aging-money{min-width:85px;text-align:right;font-size:13px}.aging-foot{padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.footnote{font-size:12px;color:#758196;margin-top:20px;display:flex;justify-content:space-between;gap:10px}.empty{text-align:center!important;color:#7a879b;padding:45px!important}.overlay{position:fixed;inset:0;background:#101e3452;z-index:20;display:none;justify-content:flex-end}.overlay.open{display:flex}.drawer{background:white;width:min(960px,94vw);height:100%;box-shadow:-8px 0 40px #15223820;display:flex;flex-direction:column;animation:slide .18s ease-out}.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;padding:24px;border-bottom:1px solid var(--line);gap:16px}.drawer-head h2{font-size:20px}.close{width:32px;height:32px;border:0;border-radius:4px;background:#f2f5f8;color:#5e6b80;font-size:22px;line-height:1}.drawer-body{overflow:auto;padding:22px 24px;flex:1}.drawer-note{background:#f4f7fc;color:#596c88;font-size:13px;padding:12px 15px;border-radius:5px;margin-bottom:18px}.drawer-summary{display:flex;gap:30px;margin-bottom:20px;flex-wrap:wrap}.drawer-summary strong{font-size:26px;display:block;color:#253b5d}.drawer-summary span{font-size:12px;color:var(--muted)}.drawer-footer{border-top:1px solid var(--line);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}.definition{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}.definition h3{font-size:15px;margin:0 0 7px}.definition p{color:#65738a;font-size:14px;line-height:1.8}.toast{position:fixed;top:25px;left:50%;transform:translateX(-50%);background:#20334a;color:white;padding:10px 20px;border-radius:6px;box-shadow:0 5px 25px #182e4620;z-index:30;display:none;font-size:13px}.toast.show{display:block}@keyframes slide{from{transform:translateX(30px);opacity:.5}to{transform:translateX(0);opacity:1}}@media(min-width:1700px){.metric-value{font-size:34px}.metric{padding:20px}.charts .chart-frame svg{height:250px}}@media(max-width:1250px){.sidebar{width:168px}.workspace{margin-left:168px}main{padding:22px 20px}.topbar{padding:0 20px}.metric{padding:14px 12px}.metric-value{font-size:25px}.metric-label{font-size:12px}.todo-item{padding:0 12px}.todo-amount{display:none}.field{gap:6px}.filter-bottom{gap:12px}.field select{min-width:105px}}@media(max-width:1000px){.metrics{grid-template-columns:repeat(3,1fr)}.section-kickers .funding{display:none}.charts,.bottom-grid{grid-template-columns:1fr}.metric-value{font-size:30px}.todo{display:block}.todo-title{display:flex;gap:10px;align-items:center;margin-bottom:15px}.todo-items .todo-item:first-child{border-left:0;padding-left:0}.filter-scope{margin-left:0}.actions{flex-wrap:wrap;justify-content:flex-end}}@media(max-width:700px){.sidebar{width:56px}.brand{padding:0;justify-content:center}.brand>span,.nav-label,.nav-item>span,.nav-footer{display:none}.nav-item{padding:18px;justify-content:center}.workspace{margin-left:56px}.topbar{padding:0 14px;height:52px}.top-right>span,.crumb>span:first-of-type{display:none}main{padding:18px 12px}.actions{margin-top:14px;justify-content:flex-start}.filters{padding:13px}.filter-top{gap:10px}.filter-bottom{display:grid;grid-template-columns:1fr 1fr}.field{display:block;font-size:12px}.field select{display:block;margin-top:4px;width:100%;max-width:none}.filter-scope{grid-column:1/-1}.rangebar button{padding:5px 9px}.metrics{grid-template-columns:repeat(2,1fr);gap:9px}.metric{min-height:132px}.metric-value{font-size:25px}.metric-detail{font-size:11px}.section-kickers{display:block}.kicker small{font-size:11px}.todo{padding:14px}.todo-items{grid-template-columns:1fr 1fr;row-gap:16px}.todo-item:nth-child(3){border:0;padding-left:0}.todo-value{font-size:20px}.panelhead{padding:15px 14px 0}.chart-meta{padding-left:14px}.table-tools{margin:0 0 10px}.risk-cards{padding:16px 14px;gap:8px}.risk-card{padding:10px}.risk-card span,.risk-card small{font-size:11px}.risk-bottom{padding:12px 14px}.footnote{display:block}.flow{padding:12px 14px}.drawer-body{padding:16px 12px}.drawer-head{padding:18px}.titleline .badge{font-size:11px}.filter-scope{font-size:11px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:700px){.daterange{width:100%}.daterange input{width:95px;min-width:0;flex:1}.table-foot{flex-wrap:wrap;gap:10px}.pager{white-space:nowrap}.chart-frame svg{height:218px}.footnote span{display:block;margin-top:5px}}
+
+.analysis{margin-bottom:20px}.analysis-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.analysis-head h2{font-size:17px}.scope-note{font-size:12px;color:#5b6e88;background:#eaf1fc;border:1px solid #dae6f9;border-radius:5px;padding:9px 12px;margin-bottom:12px;display:flex;gap:7px;align-items:flex-start}.scope-note .icon{width:14px;height:14px;margin-top:2px}.analysis .metrics{margin-bottom:12px}.funding-strip{background:white;border:1px solid var(--line);border-radius:6px;padding:13px 18px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}.funding-strip .strip-title{font-size:13px;font-weight:600;color:#53657f}.funding-strip button{border:0;background:none;padding:0;text-align:left;color:#65738a;font-size:12px}.funding-strip button:hover{color:var(--blue)}.funding-strip strong{font-weight:600;font-size:16px;color:#324969;margin-left:8px;font-variant-numeric:tabular-nums}.funding-strip .strip-result strong{color:var(--blue)}.strip-symbol{color:#8895a8}.strip-note{font-size:12px;color:#7b879a;margin-left:auto}.todo-items{grid-template-columns:repeat(2,minmax(0,1fr))}.todo-amount{display:block}.analysis .metric-label{min-height:20px}.metrics .metric-value small{font-size:13px;color:#77849a;font-weight:400;letter-spacing:0;margin-left:6px}
+@media(max-width:1000px){.analysis-head{align-items:flex-start}.strip-note{margin-left:0}.funding-strip{gap:12px 18px}.todo{display:flex}.todo-title{display:block;margin:0}.todo-items .todo-item:first-child{border-left:1px solid var(--line);padding-left:15px}}
+@media(max-width:700px){.analysis-head{display:block}.funding-strip{padding:12px;gap:10px 14px}.funding-strip .strip-title{width:100%}.funding-strip strong{font-size:14px}.strip-symbol{display:none}.funding-strip button{width:100%;display:flex;justify-content:space-between}.strip-note{font-size:11px}.todo{display:block}.todo-title{margin-bottom:13px}.todo-items .todo-item:first-child{border:0;padding-left:0}.todo-amount{display:none}.scope-note{font-size:12px}}
+
+.flow-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.flow-table th,.flow-table td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.flow-table th:first-child{text-align:left;width:52%}
+.flow-table th:nth-child(2){width:18%}
+.flow-table thead th{padding-block:9px;background:#f5f7fa;color:#5c6b81;font-weight:500;font-size:12px}
+.flow-table tbody th{color:#40506a;font-weight:500}
+.flow-table tbody tr:hover{background:#f8faff}
+.flow-table small{margin-left:5px;color:var(--muted);font-size:11px;font-weight:400}
+.flow-table .flow-money{white-space:nowrap}
+.flow-table .flow-count{display:inline-block;white-space:nowrap;border:0;border-radius:4px;background:none;color:var(--blue);font:inherit;font-weight:600;padding:3px 2px}
+.flow-table .flow-count:hover{text-decoration:underline;background:#eaf2ff}
+.flow-table .flow-subtotal{background:#edf4ff}
+.flow-table .flow-subtotal:hover{background:#e6efff}
+.flow-table .flow-subtotal th,.flow-table .flow-subtotal td{color:#184eaa;font-weight:650}
+.flow-table .flow-child th{padding-left:26px;color:#5f6f86}
+.flow-table .flow-warning th{color:#a05c0a}
+@media(max-width:700px){
+ .flow-table th,.flow-table td{padding-inline:6px}
+ .flow-table th:first-child{width:48%}
+ .flow-table th:nth-child(2){width:21%}
+ .flow-table .flow-child th{padding-left:16px}
+ .flow-table .flow-money small{display:block;margin-left:0}
+}
+#performance .performance-head{padding-bottom:16px}
+#performance .table-tools{flex-wrap:wrap;justify-content:flex-end;margin:0}
+@media(max-width:700px){#performance .performance-head{align-items:flex-start;flex-wrap:wrap}#performance .table-tools{justify-content:flex-start}}
+
+[hidden]{display:none!important}
+.section-heading{margin:0 0 10px;color:var(--ink);font-size:16px}
+.filters .section-heading{margin-bottom:8px}
+main{padding-top:18px}
+.filters{margin-bottom:14px}
+.attention{padding:13px 20px;margin-bottom:14px}
+.attention-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px}
+.attention-group{min-width:0}
+.attention-group+ .attention-group{border-left:1px solid var(--line);padding-left:18px}
+.attention-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;min-height:26px}
+.attention-head h3{font-size:13px;font-weight:650;margin:0}
+.attention-head .link-btn{margin-left:auto}
+.attention .todo-items,.attention .risk-cards{gap:0;padding:0}
+.attention .todo-item,.attention .todo-items .todo-item:first-child,.attention .risk-card{min-width:0;border:0;border-radius:0;padding:6px 10px;background:none}
+.attention .todo-item{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.attention .todo-items .todo-item:first-child,.attention .risk-card:first-child{padding-left:0}
+.attention .todo-item+.todo-item,.attention .risk-card+.risk-card{border-left:1px solid var(--line)}
+.attention .todo-item:hover,.attention .risk-card:hover{background:#f5f8fc}
+.attention .todo-value,.attention .risk-card strong{font-size:20px}
+.attention .todo-amount{display:inline}
+.attention .risk-card strong{margin:2px 0}
+.analysis-switch{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.analysis-switch .actions{margin:0 0 0 auto}
+.analysis-scope{color:var(--muted);font-size:13px;flex:1;min-width:190px}
+.mode-switch{display:inline-flex;flex:none;background:#f0f3f8;border-radius:6px;padding:3px;gap:2px}
+.mode-switch button{border:0;border-radius:4px;background:none;color:#526078;padding:7px 14px;font-size:13px;white-space:nowrap}
+.mode-switch button.active{background:white;color:#155dc8;font-weight:650;box-shadow:0 1px 3px #18335322}
+.mode-switch.compact button{padding:4px 12px}
+#viewTabs{background:#e9f0fb;padding:4px;gap:4px;border:1px solid #d6e2f6;border-radius:9px}
+#viewTabs button{display:grid;gap:2px;justify-items:start;padding:9px 15px;border-radius:6px;font-size:14px;font-weight:650}
+#viewTabs button small{font-size:11px;font-weight:500}
+#viewTabs button.active{background:#1765e8;color:#fff;box-shadow:0 2px 6px #1765e840}
+#viewTabs button:not(.active):hover{background:#f7faff;color:#155dc8}
+#analysis-data{margin-bottom:16px}
+#analysis-data .metrics{margin-bottom:10px}
+#analysis-data .metric{min-height:126px}
+.data-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.data-head .section-heading{margin:0}
+.drawer-back{margin-bottom:10px}
+.trend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;margin-bottom:16px}
+.trend-panel{min-width:0}
+.trend-panel .chart-frame svg{width:100%;height:auto;max-height:270px}
+.trend-panel .chart-meta{min-height:32px}
+.chart-table .table-wrap{max-height:245px}
+.trend-totals{display:flex;flex-wrap:wrap;gap:8px 16px;margin:5px 0 10px;padding:9px 11px;background:#edf4ff;border-radius:5px;color:#52647c;font-size:12px}
+.trend-totals strong{color:#204876;margin-left:4px;font-variant-numeric:tabular-nums}
+.performance-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 20px 12px}
+@media(max-width:1000px){
+ .trend-grid{grid-template-columns:1fr}
+ .attention-grid{grid-template-columns:1fr;gap:10px}
+ .attention-group+ .attention-group{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}
+}
+@media(max-width:700px){
+ .analysis-switch{gap:8px}
+ .analysis-switch .mode-switch{width:100%}
+ .analysis-switch .mode-switch button{flex:1;padding-inline:6px}
+ #viewTabs button{justify-items:center;padding-inline:5px}
+ .analysis-switch .actions{margin-left:0}
+ .attention{padding:12px}
+ .attention .todo-line{flex-wrap:wrap}
+ .attention .todo-amount{margin:0}
+ .attention .risk-card{padding-inline:6px}
+ .performance-toolbar{padding-inline:14px}
+}
+</style>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<aside class="sidebar"><div class="brand"><div class="brandmark" data-icon="wallet"></div><span>返现管理</span></div><div class="nav-label">运营工作台</div><nav aria-label="返现管理"><button class="nav-item active" aria-current="page" data-nav="overview" title="数据概览"><i data-icon="grid"></i><span>数据概览</span></button><button class="nav-item" data-nav="activities" title="返现活动"><i data-icon="gift"></i><span>返现活动</span></button><button class="nav-item" data-nav="applications" title="返现申请"><i data-icon="file"></i><span>返现申请</span></button><button class="nav-item" data-nav="payments" title="打款审核"><i data-icon="wallet"></i><span>打款审核</span></button><button class="nav-item" data-nav="risks" title="风险预警"><i data-icon="shield"></i><span>风险预警</span></button></nav><div class="nav-footer"><strong>运营后台 · 对比版</strong>PRD V1.3<br>本地示例，无真实资金操作</div></aside>
+<div class="workspace"><header class="topbar"><div class="crumb"><i data-icon="menu"></i><span>首页</span><span>/</span><span>返现管理</span><span>/</span><strong id="pageCrumb">数据概览</strong></div><div class="top-right"><span class="badge orange">示例数据</span><div class="avatar">管</div><span>管理员</span></div></header>
+<main id="main" aria-label="数据概览">
+<section class="panel filters" aria-labelledby="filterTitle"><h2 id="filterTitle" class="section-heading">筛选条件</h2><div class="filter-top"><div class="rangebar" id="ranges"><button data-range="today">本日</button><button data-range="yesterday">昨日</button><button data-range="week">近7天</button><button data-range="review" class="active">近45天</button><button data-range="month">本月</button><button data-range="lastmonth">上月</button><button data-range="custom">自定义</button></div><div class="daterange"><i data-icon="calendar"></i><input id="start" type="date" aria-label="开始日期" min="2026-10-01" max="2026-12-02"><span>至</span><input id="end" type="date" aria-label="结束日期" min="2026-10-01" max="2026-12-02"></div></div><div class="filter-bottom"><label class="field">所属团队<select id="team" aria-label="所属团队"><option value="">全部团队</option><option>惠省电商</option><option>芝麻团队</option><option>呆萌团队</option></select></label><label class="field">电商平台<select id="platform" aria-label="电商平台"><option value="">全部平台</option><option>淘宝</option><option>京东</option><option>拼多多</option></select></label><label class="field">管理模式<select id="mode" aria-label="管理模式"><option value="">全部模式</option><option>全托管</option><option>代理管</option></select></label><label class="field">小程序<select id="app" aria-label="小程序"><option value="">全部小程序</option><option>芝麻知妈</option><option>呆萌价</option></select></label><button class="reset" id="reset">重置</button><span class="filter-scope" id="updateTime">示例快照：2026-12-02 14:30 · 北京时间</span></div></section>
+<section class="panel attention" aria-labelledby="attentionTitle">
+ <h2 id="attentionTitle" class="section-heading">待办预警</h2>
+ <div class="attention-grid">
+  <section class="attention-group" aria-labelledby="todoTitle">
+   <div class="attention-head"><h3 id="todoTitle">当前待办</h3></div>
+   <div class="todo-items" id="todos"></div>
+  </section>
+  <section class="attention-group" id="risk" aria-labelledby="riskTitle">
+   <div class="attention-head">
+    <h3 id="riskTitle">风险预警</h3><button class="link-btn" id="riskRules">预警规则</button>
+   </div>
+   <div class="risk-cards" id="riskCards"></div>
+  </section>
+ </div>
+</section>
+<section class="analysis" aria-label="统计分析">
+ <div class="analysis-switch">
+  <div class="mode-switch" id="viewTabs" role="group" aria-label="统计视角">
+   <button data-view="period" class="active" aria-pressed="true">期间发生统计<small>按事件发生日</small></button>
+   <button data-view="cohort" aria-pressed="false">同批申请追踪<small>按申请日期圈定</small></button>
+  </div>
+  <p id="scopeNote" class="analysis-scope"></p>
+  <div class="actions"><button class="btn" id="definitions"><i data-icon="info"></i>指标口径</button><button class="btn" id="refresh"><i data-icon="refresh"></i>刷新</button><button class="btn primary" id="export"><i data-icon="download"></i>导出明细</button></div>
+ </div>
+ <section id="analysis-data" aria-labelledby="dataTitle">
+  <div class="data-head">
+   <h2 id="dataTitle" class="section-heading">数据</h2>
+   <button class="link-btn" id="batchProgress" data-detail="flow:progress" hidden>查看批次进度</button>
+  </div>
+  <section class="metrics" id="metrics" aria-label="核心指标"></section>
+  <div class="funding-strip" id="fundingStrip"></div>
+ </section>
+ <div class="trend-grid">
+ <section class="panel trend-panel" id="application-trend" aria-labelledby="applicationChartTitle">
+  <div class="panelhead"><div><h2 id="applicationChartTitle">申请趋势</h2><p class="paneldesc" id="applicationChartDescription"></p></div></div>
+  <div class="chart-meta" id="applicationChartLegend"></div>
+  <div class="chart-frame" id="applicationChart"></div>
+  <details class="chart-table"><summary>查看图表数据</summary><div id="applicationChartData"></div></details>
+ </section>
+ <section class="panel trend-panel" id="funding-trend" aria-labelledby="chartTitle">
+  <div class="panelhead"><div><h2 id="chartTitle">资金趋势</h2><p class="paneldesc" id="chartDescription"></p></div></div>
+  <div class="chart-meta" id="chartLegend"></div>
+  <div class="chart-frame" id="chart"></div>
+  <details class="chart-table"><summary>查看图表数据</summary><div id="chartData"></div></details>
+ </section>
+ </div>
+ <section class="panel table-panel" id="performance">
+  <div class="panelhead performance-head">
+   <div><h2>运营表现</h2><p class="paneldesc" id="performanceScope"></p></div>
+  </div>
+  <div class="performance-toolbar">
+   <div class="mode-switch compact" id="performanceTabs" role="group" aria-label="运营表现维度">
+    <button data-group="team" class="active" aria-pressed="true">团队</button><button data-group="activity" aria-pressed="false">活动</button>
+   </div>
+   <div class="table-tools"><span class="tiny">金额单位：元</span><label for="sort" class="tiny">排序</label><select id="sort"><option value="balance">待扣回金额从高到低</option><option value="paid">成功打款从高到低</option><option value="applications">申请订单从高到低</option></select></div>
+  </div>
+  <div class="table-wrap"><table class="data-table" id="performanceTable" aria-label="团队运营表现"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
+  <div class="table-foot"><span id="tableCount"></span><div class="pager"><button id="prev" aria-label="上一页">上一页</button><button class="current" id="pageNumber" disabled>1</button><button id="next" aria-label="下一页">下一页</button><span>6条 / 页</span></div></div>
+ </section>
+</section>
+<footer class="footnote"><span>评审原型 · 所有用户、订单及金额均为虚构示例，仅用于确认页面结构与交互</span><span>业务依据：返现优化 PRD V1.3</span></footer>
+</main><main id="admin-page" hidden></main></div>
+<div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1"><header class="drawer-head"><div><h2 id="drawerTitle"></h2><p class="paneldesc" id="drawerSubtitle"></p></div><button class="close" id="close" aria-label="关闭明细">×</button></header><div class="drawer-body" id="drawerBody"></div><footer class="drawer-footer"><span>示例记录 · 不连接业务接口</span><button class="btn" id="drawerClose">关闭</button></footer></section></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const paths={wallet:'M3 6h16v14H3z M3 6V3h13v3 M15 12h6v4h-6z',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',gift:'M3 8h18v4H3z M5 12v9h14v-9 M12 8v13 M12 8C3 9 5 0 9 4l3 4c9 1 7-8 3-4z',file:'M5 3h10l4 4v14H5z M15 3v5h4 M8 12h8 M8 16h6',shield:'M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7z M12 8v5 M12 17h.01',menu:'M4 6h16 M4 12h16 M4 18h16',info:'M12 8h.01 M12 11v6 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',refresh:'M20 8a9 9 0 1 0 1 7 M20 3v5h-5',download:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',calendar:'M4 5h16v16H4z M4 10h16 M8 3v5 M16 3v5'};
+const icon=n=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[n]||paths.info}"/></svg>`;document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
+const $=s=>document.querySelector(s),today='2026-12-02',DAY=86400000;
+const day=d=>Date.parse(d+'T00:00:00+08:00');
+const add=(d,n)=>new Date(day(d)+n*DAY+8*3600000).toISOString().slice(0,10);
+const diff=(a,b)=>Math.round((day(a)-day(b))/DAY);
+function settlementDate(eligibleDate){
+ const monthlyDate=eligibleDate.slice(0,7)+'-21';
+ return eligibleDate<=monthlyDate?monthlyDate:add(monthlyDate.slice(0,8)+'01',32).slice(0,7)+'-21';
+}
+const money=n=>Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const yuan=n=>'¥'+money(n);const sum=(a,f)=>a.reduce((s,o)=>s+f(o),0);const unique=a=>new Set(a).size;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const teams=['惠省电商','芝麻团队','呆萌团队'];
+const agents=['辰妈','悠悠','糖糖','桃子','米粒','七七','南风','小念','花间'];
+const products=['贝德美儿童保湿护唇膏','如山婴儿理发器','戴可思婴儿泡泡洗手液','红地球贴贴霜','暖宝宝大号暖贴','男士加厚棉拖鞋','曼秀雷敦护手霜套装','家用日常清洁组合'];
+const statuses={waiting:'正常待生效',confirm:'待代理审核',review:'平台待打款',processing:'支付结果未明',paid:'已打款',failed:'打款失败',rejected:'资格未通过',invalid:'订单失效'};
+// Deterministic review fixtures. All amounts are integer cents, never business data.
+const orders=Array.from({length:420},(_,i)=>{
+ const age=(i*13)%58,applied=add(today,-age),effective=add(applied,9);
+ const payAfter=12+(Math.floor(i/2)%3),attemptDate=add(applied,payAfter);
+ const mode=i%2?'代理管':'全托管';
+ let state=age<9?'waiting':age<payAfter?(mode==='代理管'?'confirm':'review'):'paid';
+ if(i%17===0)state='rejected';
+ else if(i%29===0)state='invalid';
+ else if(age>=payAfter&&i%23===0)state='failed';
+ else if(age>=payAfter&&i%31===0)state='processing';
+ const amount=[300,500,800,1000,600,400,500,400][i%8];
+ const settled=settlementDate(add(applied,21));
+ const paidAt=state==='paid'?attemptDate:null;
+ return {
+  id:'2026'+String(110000000000+i*137),user:'用户'+String(i%91+1).padStart(3,'0'),team:teams[i%3],agent:agents[i%9],
+  product:products[i%8],platform:['淘宝','拼多多','京东'][Math.floor(i/3)%3],app:Math.floor(i/7)%2?'芝麻知妈':'呆萌价',
+  mode,applied,effective,state,paidAt,settled,clearedAt:paidAt&&settled<=today?settled+' 09:30:00':null,
+  queuedAt:state==='review'?effective:null,issueAt:['failed','processing'].includes(state)?attemptDate:null,
+  failedAt:state==='failed'?attemptDate:null,amount,price:[1990,4990,1590,3990,1290,2990,1990,2590][i%8],
+  attempts:1+(i%23===1?1:0),
+ };
+});
+const payoutTime=o=>o.paidAt?o.paidAt+' 10:40:00':'';
+const activityViolationExample=orders.find(o=>o.product===products[0]&&o.platform==='淘宝'&&o.team===teams[0]&&o.clearedAt);
+function refundHistory(o,index){
+ if(!o.paidAt)return [];
+ const date=o.paidAt;
+ const event=(id,openedAt,refundedAt,cents,status='refunded')=>({id:o.id+'-'+id,openedAt,refundedAt,cents,status,reason:'维权退款'});
+ if(index%37===0||o===activityViolationExample){
+  const amount=Math.round(o.price*.6);
+  return [event(1,date+' 13:05:00',date+' 16:15:00',amount),event(2,date+' 13:05:00',date+' 17:40:00',o.price-amount)];
+ }
+ if(index%41===0)return [event(1,date+' 13:05:00','',0,'pending')];
+ if(index%43===0)return [event(1,date+' 08:20:00',date+' 09:00:00',o.price)];
+ return [];
+}
+orders.forEach((o,i)=>{o.refunds=refundHistory(o,i);});
+function violationOf(o){
+ const paid=payoutTime(o);
+ if(!paid)return null;
+ const refunds=(o.refunds||[]).filter(r=>r.status==='refunded'&&r.openedAt>paid&&r.refundedAt>=r.openedAt&&r.refundedAt.slice(0,10)<=today&&r.cents>0).sort((a,b)=>a.refundedAt.localeCompare(b.refundedAt));
+ if(!refunds.length)return null;
+ return {o,refunds,date:refunds[0].refundedAt.slice(0,10),cents:sum(refunds,r=>r.cents)};
+}
+const clearedDate=o=>o.clearedAt?.slice(0,10);
+function recoveredAt(order){
+ const day=clearedDate(order);
+ return day&&day<=today?order.clearedAt:'';
+}
+function deductedBy(order,date){
+ const timestamp=recoveredAt(order);
+ return timestamp&&timestamp.slice(0,10)<=date?order.amount:0;
+}
+const balance=(o,date=today)=>o.paidAt&&o.paidAt<=date?o.amount-deductedBy(o,date):0;
+let state={start:add(today,-44),end:today,team:'',platform:'',mode:'',app:'',range:'review',view:'period',group:'team',sort:'balance',page:1};let rows=[],chartRows=[],lastFocus,toastTimer;
+function dimension(){return orders.filter(o=>['team','platform','mode','app'].every(k=>!state[k]||o[k]===state[k]));}
+const during=d=>Boolean(d&&d>=state.start&&d<=state.end);
+
+const asOf=()=>state.end;
+const analysisList=()=>dimension();
+const cohortList=()=>dimension().filter(o=>during(o.applied));
+const effectiveDate=o=>!['rejected','invalid'].includes(o.state)?o.effective:null;
+const scopeDescription=()=>`各事件发生时间 ${state.start} 至 ${state.end}，余额截至 ${state.end}`;
+const deductionAmount=o=>during(clearedDate(o))?o.amount:0;
+function groupRelevant(o){return during(o.applied)||during(effectiveDate(o))||during(o.paidAt)||during(clearedDate(o))||during(violationOf(o)?.date)||balance(o,state.end)>0;}
+
+function stats(list,view='period'){
+ const cohort=view==='cohort';
+ const cutoff=cohort?today:state.end;
+ const base=cohort?list.filter(o=>during(o.applied)):list;
+ const event=d=>cohort?Boolean(d&&d<=cutoff):during(d);
+ const apps=base.filter(o=>during(o.applied));
+ const eff=base.filter(o=>event(effectiveDate(o)));
+ const paid=base.filter(o=>event(o.paidAt));
+ const outstanding=base.filter(o=>balance(o,cutoff)>0);
+ const cleared=base.filter(o=>event(clearedDate(o)));
+ return {
+  applications:apps.length,
+  users:unique(apps.map(o=>o.app+o.user)),
+  attempts:sum(apps,o=>o.attempts),
+  effective:sum(eff,o=>o.amount),
+  effectiveCount:eff.length,
+  paid:sum(paid,o=>o.amount),
+  paidCount:paid.length,
+  deducted:sum(cleared,o=>o.amount),
+  violations:base.filter(o=>event(violationOf(o)?.date)).length,
+  balance:sum(outstanding,o=>balance(o,cutoff)),
+  opening:sum(base,o=>balance(o,add(state.start,-1))),
+  outstanding:outstanding.length,
+  cleared:cleared.length,
+  clearedAmount:sum(cleared,o=>o.amount),
+ };
+}
+function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3000);}
+function card(label,value,detail,key,cls=''){return`<button class="metric ${cls}" data-detail="${key}"><span class="metric-label">${label}</span><span class="metric-value">${value}</span><span class="metric-detail">${detail}</span></button>`;}
+function renderMetrics(list){
+ const cohort=state.view==='cohort',s=stats(list,state.view);
+ const title=(period,batch)=>cohort?batch:period;
+ const count=value=>`${value.toLocaleString('zh-CN')}<small>单</small>`;
+ const amount=value=>`<i>¥</i>${money(value/100)}`;
+ const keys=cohort?
+  ['flow:applications','flow:effective','flow:paidAll','flow:deducted','flow:fundingBalance','flow:clearedCurrent']:
+  ['applications','effective','paid','deducted','balance','cleared'];
+ const cards=[
+  [title('新增申请订单数','本批申请订单数'),count(s.applications),`申请 ${s.users} 人 · 记录 ${s.attempts} 次`],
+  [title('新增生效订单数','本批已生效订单数'),count(s.effectiveCount),`对应返现 ${yuan(s.effective/100)}`],
+  [title('成功打款 / 新增垫付','平台已打款 / 累计垫付'),amount(s.paid),`支付宝确认成功 ${s.paidCount} 单`],
+  [title('本期实际扣回金额','本批累计扣回金额'),amount(s.deducted),title('按实际扣款日统计','累计至 '+today),'funding'],
+  [title('期末待扣回垫付款','当前待扣回垫付款'),amount(s.balance),`截至 ${cohort?today:state.end} · ${s.outstanding} 单`,'funding emphasis'],
+  [title('本期全额扣回订单','本批已全额扣回订单'),count(s.cleared),title('全额扣回发生在所选期间',`原始垫付 ${yuan(s.clearedAmount/100)}`),'funding'],
+ ];
+ $('#metrics').innerHTML=cards.map(([label,value,detail,style],i)=>card(label,value,detail,keys[i],style)).join('');
+ $('#batchProgress').hidden=!cohort;
+
+ const funding=[];
+ if(!cohort)funding.push(['','期初待扣回',s.opening,'opening']);
+ funding.push(
+  [cohort?'':'＋',title('本期新增垫付','累计垫付'),s.paid,keys[2]],
+  ['−',title('本期实际扣回','累计扣回'),s.deducted,keys[3]],
+  ['＝',title('期末待扣回','当前待扣回'),s.balance,keys[4]],
+ );
+ const buttons=funding.map(([sign,label,value,key])=>`${sign?`<span class="strip-symbol">${sign}</span>`:''}<button ${sign==='＝'?'class="strip-result"':''} data-detail="${key}">${label}<strong>${yuan(value/100)}</strong></button>`).join('');
+ $('#fundingStrip').innerHTML=`<span class="strip-title">${title('垫付余额核对','本批垫付款')}</span>${buttons}`;
+}
+function render(){
+ const list=analysisList(),cohort=state.view==='cohort';
+ $('#start').value=state.start;$('#end').value=state.end;
+ document.querySelectorAll('[data-range]').forEach(b=>{b.classList.toggle('active',b.dataset.range===state.range);b.setAttribute('aria-pressed',b.dataset.range===state.range)});
+ document.querySelectorAll('[data-view]').forEach(b=>{
+  const selected=b.dataset.view===state.view;
+  b.classList.toggle('active',selected);
+  b.setAttribute('aria-pressed',selected);
+ });
+ $('#scopeNote').textContent=cohort?`申请日期 ${state.start} 至 ${state.end}，追踪截至 ${today}`:`统计日期 ${state.start} 至 ${state.end}，按各事件发生日统计`;
+ renderMetrics(list);
+ const pending=selectRows('review',list),issues=selectRows('paymentissues',list);
+ $('#todos').innerHTML=[['review','平台待打款',pending],['paymentissues','打款异常',issues]].map(([key,label,orders])=>`
+  <button class="todo-item" data-overview-todo="${key}">
+   <span class="todo-label">${label}</span>
+   <div class="todo-line"><strong class="todo-value ${key==='paymentissues'?'alert':''}">${orders.length}</strong><span class="todo-unit">笔</span><span class="todo-amount">${yuan(sum(orders,o=>o.amount)/100)}</span></div>
+  </button>`).join('');
+ renderChart(list);renderTable(list);renderRisk(list);
+}
+const flowGroups=[
+ ['waiting','待生效'],['confirm','待代理审核'],['review','平台待打款'],
+ ['paidAll','平台已打款','subtotal'],['paidOpen','垫付款待扣回','child'],
+ ['clearedCurrent','垫付款已扣回','child'],['paymentissues','打款异常','warning'],
+ ['blocked','未通过 / 已失效'],
+];
+const paidBySnapshot=o=>Boolean(o.paidAt&&o.paidAt<=today);
+function selectRows(key,list){
+ if(key.startsWith('flow:')){
+  const status=key.slice(5),batch=list??cohortList();
+  switch(status){
+   case 'applications':return batch;
+   case 'effective':return batch.filter(o=>{const date=effectiveDate(o);return date&&date<=today;});
+   case 'blocked':return batch.filter(o=>['rejected','invalid'].includes(o.state));
+   case 'paymentissues':return batch.filter(o=>['failed','processing'].includes(o.state));
+   case 'paidAll':return batch.filter(paidBySnapshot);
+   case 'paidOpen':case 'fundingBalance':return batch.filter(o=>paidBySnapshot(o)&&balance(o)>0);
+   case 'clearedCurrent':return batch.filter(o=>paidBySnapshot(o)&&balance(o)===0);
+   case 'deducted':return batch.filter(o=>paidBySnapshot(o)&&balance(o)<o.amount);
+   default:return batch.filter(o=>o.state===status);
+  }
+ }
+ list??=analysisList();
+ const event=d=>during(d);
+ switch(key){case'applications':return list.filter(o=>during(o.applied));case'qualified':return list.filter(o=>o.state!=='rejected'&&event(o.applied));case'effective':return list.filter(o=>event(effectiveDate(o)));case'paid':return list.filter(o=>event(o.paidAt));case'deducted':case'cleared':return list.filter(o=>event(clearedDate(o)));case'opening':return list.filter(o=>balance(o,add(state.start,-1))>0);case'balance':return list.filter(o=>balance(o,asOf())>0);case'paymentissues':return list.filter(o=>during(o.issueAt));case'review':return list.filter(o=>during(o.queuedAt)&&reviewStatus(o,true).value==='pending'&&reviewStatus(o,false).value==='approved');case'failed':return list.filter(o=>during(o.failedAt));case'dispute':return list.filter(o=>during(violationOf(o)?.date));default:return list.filter(o=>o.state===key);}
+}
+function trendLimit(values,minimum){
+ const maximum=Math.max(minimum,...values);
+ const magnitude=10**Math.floor(Math.log10(maximum/4));
+ const step=[1,2,2.5,5,10].map(n=>n*magnitude).find(n=>n>=maximum/4);
+ return step*4;
+}
+function drawTrend(frame,series,{bars=false,title,primary='元',secondary=''}){
+ const count=chartRows.length,width=Math.min(1150,Math.max(260,frame.clientWidth-20));
+ const height=width<480?198:224,left=46,right=width-(secondary?46:20),top=25,bottom=height-31;
+ const max=axis=>trendLimit(chartRows.flatMap(row=>series.filter(item=>(item.axis||'left')===axis).map(item=>row[item.key])),axis==='right'?4:primary==='单'?4:8);
+ const leftLimit=max('left'),rightLimit=secondary?max('right'):leftLimit;
+ const spacing=(right-left)/(bars?count:Math.max(1,count-1));
+ const x=i=>left+spacing*(bars?i+.5:count===1?.5:i);
+ const y=(value,axis)=>bottom-(bottom-top)*value/(axis==='right'?rightLimit:leftLimit);
+ const axisValue=value=>value.toLocaleString('zh-CN',{maximumFractionDigits:1});
+ let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" data-chart-kind="${bars?'bar':'line'}" aria-label="${title}">
+  <text x="${left-8}" y="12" text-anchor="end" fill="#64758b" font-size="11">${primary}</text>`;
+ if(secondary)svg+=`<text x="${right+8}" y="12" fill="#64758b" font-size="11">${secondary}</text>`;
+ for(let i=0;i<=4;i++){
+  const py=y(leftLimit*i/4,'left');
+  svg+=`<line x1="${left}" x2="${right}" y1="${py}" y2="${py}" stroke="#e5ebf3"/>
+   <text x="${left-8}" y="${py+4}" text-anchor="end" fill="#64758b" font-size="11">${axisValue(leftLimit*i/4)}</text>`;
+  if(secondary)svg+=`<text x="${right+8}" y="${py+4}" fill="#64758b" font-size="11">${axisValue(rightLimit*i/4)}</text>`;
+ }
+ const ticks=Math.max(2,Math.floor((right-left)/48));
+ const labelStep=Math.max(1,Math.ceil((count-1)/(ticks-1)));
+ const barWidth=Math.min(29,spacing*.31),gap=Math.min(1,spacing*.14);
+ for(const [index,item] of series.entries()){
+  if(!bars){
+   const points=chartRows.map((row,i)=>`${x(i)},${y(row[item.key],item.axis)}`).join(' ');
+   svg+=`<polyline data-series="${item.key}" points="${points}" fill="none" stroke="${item.color}" stroke-width="2" ${item.dashed?'stroke-dasharray="6 4"':''}/>`;
+  }
+  chartRows.forEach((row,i)=>{
+   const value=row[item.key],label=`${row.first} ${item.label} ${item.unit==='单'?value+' 单':yuan(value)}`;
+   const py=y(value,item.axis);
+   if(bars){
+    const dx=index?gap:-barWidth-gap;
+    if(value>0)svg+=`<rect data-series="${item.key}" x="${x(i)+dx}" y="${py}" width="${barWidth}" height="${bottom-py}" fill="${item.color}" rx="1"><title>${label}</title></rect>`;
+   }else if(count===1||spacing>=14||(item.key==='deducted'&&value>0)){
+    svg+=`<circle cx="${x(i)}" cy="${py}" r="2.6" fill="white" stroke="${item.color}" stroke-width="1.5"><title>${label}</title></circle>`;
+   }
+  });
+ }
+ const marked=series.some(item=>item.key==='deducted')?chartRows.flatMap((row,i)=>row.deducted>0?[i]:[]):[];
+ if(marked.every(i=>x(count-1)-x(i)>43))marked.push(count-1);
+ chartRows.forEach((row,i)=>{
+  if(marked.includes(i)||(i%labelStep===0&&marked.every(mark=>Math.abs(x(mark)-x(i))>43))){
+   svg+=`<text x="${x(i)}" y="${height-9}" text-anchor="middle" fill="#64758b" font-size="11">${row.first.slice(5).replace('-','/')}</text>`;
+  }
+ });
+ frame.innerHTML=svg+'</svg>';
+}
+function trendLegend(target,series,bars=false){
+ $(target).innerHTML=series.map(item=>`<span class="legend"><i class="swatch" style="background:${item.color}"></i>${item.label}${item.dashed&&!bars?' · 虚线':''}</span>`).join('');
+}
+function trendData(target,columns){
+ const total=column=>column.latest?chartRows.at(-1)[column.key]:sum(chartRows,row=>row[column.key]);
+ const format=(column,value)=>column.unit==='单'?String(value):money(value);
+ const cell=(column,row)=>{
+  const value=row[column.key];
+  return column.applicationDetails&&value>0?
+   `<button type="button" class="link-btn" data-application-date="${row.first}" aria-label="查看 ${row.first} 的 ${value} 笔申请">${value}</button>`:format(column,value);
+ };
+ $(target).innerHTML=`<div class="trend-totals" aria-label="图表汇总">${columns.map(column=>
+  `<span>${column.summary||column.label+'合计'}<strong data-total="${column.key}">${format(column,total(column))} ${column.unit}</strong></span>`).join('')}</div>
+  <div class="table-wrap"><table><thead><tr><th scope="col">日期</th>${columns.map(column=>`<th scope="col">${column.label}（${column.unit}）</th>`).join('')}</tr></thead>
+  <tbody>${[...chartRows].reverse().map(row=>`<tr><th scope="row">${row.first}</th>${columns.map(column=>`<td>${cell(column,row)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function renderChart(list){
+ const cohort=state.view==='cohort';
+ const end=cohort?today:state.end;
+ const source=cohort?list.filter(o=>during(o.applied)):list;
+ const days=diff(end,state.start)+1;
+ const funding=[
+  {key:'paid',label:'新增垫付',unit:'元',color:'#216ce4'},
+  {key:'deducted',label:'实际扣回',unit:'元',color:'#168873',dashed:true},
+ ];
+ const applications=[
+  {key:'applications',label:'申请数',unit:'单',color:'#216ce4',applicationDetails:true},
+  {key:'effective',label:'生效数',unit:'单',color:'#168873'},
+  {key:'paid',label:'打款金额',unit:'元',axis:'right',color:'#9b5bce',dashed:true},
+ ];
+ chartRows=Array.from({length:days},(_,i)=>{
+  const date=add(state.start,i);
+  return {
+   first:date,last:date,
+   applications:source.filter(o=>o.applied===date).length,
+   effective:source.filter(o=>effectiveDate(o)===date).length,
+   paid:sum(source.filter(o=>o.paidAt===date),o=>o.amount)/100,
+   deducted:sum(source.filter(o=>clearedDate(o)===date),o=>o.amount)/100,
+   balance:sum(source,o=>balance(o,date))/100,
+  };
+ });
+ drawTrend($('#chart'),funding,{bars:cohort,title:'资金趋势，单位元'});
+ drawTrend($('#applicationChart'),applications,{title:'申请趋势，左轴为单数，右轴为打款金额',primary:'单',secondary:'元'});
+ const scope=cohort?`本批申请 · 追踪至 ${today} · 按日`:`事件发生于 ${state.start} 至 ${state.end} · 按日`;
+ $('#chartDescription').textContent=scope;
+ $('#applicationChartDescription').textContent=scope;
+ trendLegend('#chartLegend',funding,cohort);
+ trendLegend('#applicationChartLegend',applications);
+ trendData('#chartData',[...funding,{key:'balance',label:'日末待扣回',summary:cohort?'截至当前待扣回':'期末待扣回',unit:'元',latest:true}]);
+ trendData('#applicationChartData',applications);
+}
+function showCohortProgress(){
+ const batch=cohortList();
+ const entries=flowGroups.map(([key,label,kind=''])=>{
+  const list=selectRows('flow:'+key,batch),amount=sum(list,o=>o.amount);
+  return `<tr class="flow-${kind||'status'}">
+    <th scope="row">${label}${kind==='subtotal'?'<small>小计</small>':''}</th>
+    <td><button class="flow-count" data-detail="flow:${key}" aria-label="查看${label}的${list.length}笔订单">${list.length} 单</button></td>
+    <td class="flow-money">${yuan(amount/100)}${key==='blocked'?'<small>申请金额</small>':''}</td>
+  </tr>`;
+ }).join('');
+ const table=`<table id="flow" class="flow-table" aria-label="同批申请的订单数和返现金额">
+  <thead><tr><th scope="col">当前进度</th><th scope="col">订单数</th><th scope="col">返现金额</th></tr></thead>
+  <tbody>${entries}</tbody>
+ </table>`;
+ openDrawer('本批申请进度',`申请时间 ${state.start} 至 ${state.end} · 进度截至 ${today}`,
+  `<div class="drawer-note">本批 ${batch.length} 单。点击订单数查看明细。「平台已打款」是下方两个扣款状态的小计。</div>${table}`);
+}
+function performanceGroups(list,key){
+ const cohort=state.view==='cohort';
+ const groups=new Map();
+ for(const order of list.filter(cohort?o=>during(o.applied):groupRelevant)){
+  const name=order[key];
+  if(!groups.has(name))groups.set(name,[]);
+  groups.get(name).push(order);
+ }
+ return [...groups].map(([name,list])=>({name,list,...stats(list,state.view)})).sort((a,b)=>b[state.sort]-a[state.sort]);
+}
+function performanceHeader(groupLabel){
+ const cohort=state.view==='cohort';
+ const timing=cohort?'本批累计':'所选期间';
+ const cutoff=cohort?'截至当前':'截至期末';
+ return `<tr><th>${groupLabel}</th><th>申请订单数<br>所选申请期间</th><th>生效订单数<br>${timing}</th><th>成功打款 / 垫付<br>${timing}</th><th>实际扣回<br>${timing}</th><th>待扣回垫付款<br>${cutoff}</th><th>违规订单数<br>${timing}</th><th>操作</th></tr>`;
+}
+function performanceRows(groups,offset=0,activity=false){
+ return groups.map((row,index)=>{
+  const activityCode=activity?`<span class="cell-sub">活动编号 HD${String(products.indexOf(row.name)+1).padStart(3,'0')}</span>`:'';
+  return `<tr><td><span class="cell-title">${esc(row.name)}</span>${activityCode}</td><td>${row.applications}</td><td>${row.effectiveCount}</td><td>${money(row.paid/100)}</td><td>${money(row.deducted/100)}</td><td class="number-blue">${money(row.balance/100)}</td><td>${row.violations}</td><td><button class="link-btn" data-row="${offset+index}">查看明细</button></td></tr>`;
+ }).join('')||'<tr><td class="empty" colspan="8">暂无符合筛选条件的数据，请调整筛选条件。</td></tr>';
+}
+function renderTable(list){
+ const activity=state.group==='activity',cohort=state.view==='cohort';
+ rows=performanceGroups(list,activity?'product':'team');
+ const pages=Math.max(1,Math.ceil(rows.length/6));
+ state.page=Math.min(state.page,pages);
+ const offset=(state.page-1)*6;
+ $('#performanceScope').textContent=cohort?'同一批申请的表现，追踪截至当前':'所选期间发生额与期末余额';
+ $('#performanceTable').setAttribute('aria-label',activity?'活动运营表现':'团队运营表现');
+ $('#tableHead').innerHTML=performanceHeader(activity?'活动商品':'所属团队');
+ $('#tableBody').innerHTML=performanceRows(rows.slice(offset,offset+6),offset,activity);
+ $('#tableCount').textContent=`共 ${rows.length} ${activity?'个活动':'个团队'} · 当前第 ${state.page} / ${pages} 页`;
+ $('#pageNumber').textContent=state.page;
+ $('#prev').disabled=state.page===1;
+ $('#next').disabled=state.page>=pages;
+ document.querySelectorAll('[data-group]').forEach(button=>{
+  const selected=button.dataset.group===state.group;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-pressed',selected);
+ });
+}
+function showPerformanceDetail(row){
+ const cohort=state.view==='cohort';
+ const scope=cohort?`申请日期 ${state.start} 至 ${state.end}，追踪截至 ${today}`:scopeDescription();
+ openDrawer(row.name+' · 返现申请明细',scope,applicationDetailsTable(row.list));
+}
+function showDailyApplications(date){
+ const selected=state.view==='cohort'?cohortList():analysisList();
+ openDrawer('返现申请明细',date,applicationDetailsTable(selected.filter(order=>order.applied===date)));
+}
+function renderRisk(list){const events=adminRiskEvents(filtersForOverview()),users=events.filter(e=>e.type==='user'),teams=events.filter(e=>e.type==='team'),u=[...new Set(users.flatMap(e=>e.list))],t=[...new Set(teams.flatMap(e=>e.list))],d=selectRows('dispute',list);$('#riskCards').innerHTML=`<button class="risk-card" data-admin-risk="personal"><span>触发预警用户</span><strong>${unique(users.map(e=>e.entity))}<small> 人</small></strong><small>关联打款 ${yuan(sum(u,o=>o.amount)/100)}</small></button><button class="risk-card" data-admin-risk="team"><span>触发预警团队</span><strong>${unique(teams.map(e=>e.entity))}<small> 个</small></strong><small>关联打款 ${yuan(sum(t,o=>o.amount)/100)}</small></button><button class="risk-card" data-admin-risk="violations"><span>打款后维权订单</span><strong>${d.length}<small> 单</small></strong><small>已付返现 ${yuan(sum(d,o=>o.amount)/100)}</small></button>`;}
+function openDrawer(title,subtitle,html){if(!$('#overlay').classList.contains('open'))lastFocus=document.activeElement;$('#drawerTitle').textContent=title;$('#drawerSubtitle').textContent=subtitle;$('#drawerBody').innerHTML=html;$('#overlay').classList.add('open');document.body.style.overflow='hidden';$('#close').focus();}
+function closeDrawer(){$('#overlay').classList.remove('open');document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
+function recordTable(list,date=asOf(),teamOnly=false){
+ const rows=list.map(o=>{
+  const violation=violationOf(o)?.date<=date;
+  const deducted=deductedBy(o,date);
+  const paymentInfo=o.paidAt?'打款 '+o.paidAt:o.queuedAt?'进入待打款 '+o.queuedAt:o.issueAt?'异常发生 '+o.issueAt:
+   o.state==='waiting'?'预计生效 '+o.effective:['rejected','invalid'].includes(o.state)?'未生效':'生效 '+o.effective;
+  const fundingInfo=o.paidAt&&o.paidAt<=date?(deducted?'已扣回 '+o.clearedAt:'待结算 '+o.settled):'';
+  return `<tr><td><span class="cell-title">${o.id}</span><span class="cell-sub">${esc(o.product)}</span><span class="cell-sub">${o.platform} · ${o.app} · 申请 ${o.applied}</span></td>
+   <td>${o.team}<span class="cell-sub">${teamOnly?o.mode:o.agent+' · '+o.mode}</span></td>
+   <td><span class="badge ${o.state==='paid'?'green':o.state==='failed'?'red':'gray'}">${statuses[o.state]}</span>${violation?'<span class="badge red">违规</span>':''}
+   <span class="cell-sub">${paymentInfo}</span>${fundingInfo?`<span class="cell-sub">${fundingInfo}</span>`:''}</td>
+   <td>${money(o.amount/100)}</td><td>${money(deducted/100)}</td><td class="number-blue">${money(balance(o,date)/100)}</td></tr>`;
+ }).join('');
+ return `<div class="table-wrap"><table class="data-table"><thead><tr><th>订单 / 商品</th><th>${teamOnly?'所属团队':'团队 / 代理'}</th><th>当前返现进度</th>
+  <th>返现金额</th><th>已扣回<br>截至 ${date}</th><th>待扣回<br>截至 ${date}</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">暂无符合条件的示例订单</td></tr>'}</tbody></table></div>`;
+}
+const detailNames={qualified:'资格审核通过',cleared:'已全额扣回订单',opening:'期初待扣回垫付款',paymentissues:'打款异常',applications:'申请订单明细',effective:'新增生效返现明细',paid:'本期成功打款明细',deducted:'本期实际扣回明细',balance:'当前待扣回垫付款',confirm:'待代理审核',review:'平台待打款',processing:'支付结果未明',waiting:'正常待生效',allPaid:'全部已打款订单',failed:'明确打款失败记录',dispute:'打款后维权订单'};
+function details(key){
+ if(key==='flow:progress'){showCohortProgress();return;}
+ const back=$('#flow')?'<button class="link-btn drawer-back" data-detail="flow:progress">返回批次进度</button>':'';
+ const flow=key.startsWith('flow:'),list=selectRows(key);
+ const fundingTitles={applications:'本批申请订单明细',effective:'本批已生效订单明细',deducted:'本批累计扣回',fundingBalance:'本批剩余待扣回'};
+ const flowTitle=flowGroups.find(([status])=>'flow:'+status===key)?.[1]??fundingTitles[key.slice(5)];
+ const title=flow?flowTitle:key==='balance'?'期末待扣回垫付款':key==='paid'?'本期成功打款 / 新增垫付':detailNames[key];
+ const scope=flow?`申请时间 ${state.start} 至 ${state.end} · 进度截至 ${today}`:scopeDescription();
+ openDrawer(title,scope,back+applicationDetailsTable(list));
+}
+function definitions(){openDrawer('指标口径与统计说明','依据返现优化 PRD V1.3 · 评审建议',[
+['各区域时间口径','期间发生统计按各事件发生日汇总，余额截至期末。同批申请追踪按所选期间的申请日期圈定订单，数据、资金趋势、运营表现与导出均追踪至当前。平台已打款的小计包含已扣回和待扣回，子行显示原始打款金额。待办仅统计筛选期间进入待打款或发生异常、当前仍待处理的订单。风险预警按所选期间触发统计。'],['申请订单与申请记录','申请订单数按平台＋订单号去重；记录次数包含失败后重新申请的示例尝试。用户数按小程序分别去重，未假设跨端统一身份。明确失败的旧申请不计为有效申请。'],['新增生效','资格通过，且确认收货满7天、无售后。本原型以申请后2天收货、收货后7天生效生成示例。人工修改不能跳过生效条件。'],['打款与扣回','打款成功以支付宝实际成功结果为准，打款审核通过不等于付款成功。每月21日结算时逐单全额扣回返现垫付款，再发放净收益。扣回与账户余额无关。期间统计按扣款发生日汇总，同批申请按所选申请日期圈定订单后追踪累计扣回；当前待扣回垫付款＝累计成功垫付－累计实际扣回。'],['资金与全额扣回','打款成功同时形成垫付款，合并展示。期初待扣回＋本期新增垫付－本期实际扣回＝期末待扣回。每笔垫付款在结算日一次性全额扣回。已扣回订单与实际扣回金额按同一扣款日期归期。'],['托管模式','资格均由系统自动审核。全托管自动确认，代理管由代理确认。示例记录保存执行时的模式；切换模式不改写旧记录。'],['风险预警','金额预警不阻止打款、不直接拉黑；打款后维权按PRD自动拉黑并保留资金记录。'],['原型边界','示例日期固定在2026年12月2日，所有订单与金额虚构。预警与风险等级为原型演示，使用示例数据。']].map(([t,p])=>`<div class="definition"><h3>${t}</h3><p>${p}</p></div>`).join(''));}
+function setRange(k){state.range=k;state.end=today;if(k==='today')state.start=today;else if(k==='yesterday')state.start=state.end=add(today,-1);else if(k==='week')state.start=add(today,-6);else if(k==='review')state.start=add(today,-44);else if(k==='month')state.start='2026-12-01';else if(k==='lastmonth'){state.start='2026-11-01';state.end='2026-11-30';}state.page=1;if(k==='custom'){$('#start').focus();toast('选择开始与结束日期后自动更新');}render();}
+$('#ranges').addEventListener('click',e=>{const b=e.target.closest('[data-range]');if(b)setRange(b.dataset.range)});
+for(const k of ['team','platform','mode','app'])$('#'+k).addEventListener('change',e=>{state[k]=e.target.value;state.page=1;render()});
+for(const k of ['start','end'])$('#'+k).addEventListener('change',()=>{const a=$('#start').value,b=$('#end').value;if(!a||!b||a>b||a<'2026-10-01'||b>today){toast('请选择2026-10-01至2026-12-02之间的有效日期范围');$('#start').value=state.start;$('#end').value=state.end;return}state.start=a;state.end=b;state.range='custom';state.page=1;render()});
+$('#reset').onclick=()=>{for(const k of ['team','platform','mode','app']){state[k]='';$('#'+k).value=''}setRange('review')};
+$('#viewTabs').addEventListener('click',e=>{
+ const button=e.target.closest('[data-view]');
+ if(!button||button.dataset.view===state.view)return;
+ state.view=button.dataset.view;
+ state.page=1;
+ render();
+});
+function setPerformanceGroup(group){
+ state.group=group;
+ state.page=1;
+ renderTable(analysisList());
+}
+$('#performanceTabs').addEventListener('click',e=>{
+ const button=e.target.closest('[data-group]');
+ if(button)setPerformanceGroup(button.dataset.group);
+});
+$('#sort').onchange=e=>{state.sort=e.target.value;state.page=1;renderTable(analysisList())};$('#prev').onclick=()=>{state.page--;renderTable(analysisList())};$('#next').onclick=()=>{state.page++;renderTable(analysisList())};
+document.addEventListener('click',e=>{
+ const detail=e.target.closest('[data-detail]');
+ if(detail)details(detail.dataset.detail);
+ const row=e.target.closest('[data-row]');
+ if(row)showPerformanceDetail(rows[Number(row.dataset.row)]);
+ const daily=e.target.closest('[data-application-date]');
+ if(daily)showDailyApplications(daily.dataset.applicationDate);
+});
+$('#close').onclick=$('#drawerClose').onclick=closeDrawer;$('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeDrawer()});document.addEventListener('keydown',e=>{if(!$('#overlay').classList.contains('open'))return;if(e.key==='Escape')closeDrawer();if(e.key==='Tab'){const all=[...$('#overlay').querySelectorAll('button,a,input,select,[tabindex="0"]')].filter(e=>!e.disabled),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+$('#definitions').onclick=definitions;$('#refresh').onclick=()=>{render();toast('已重新汇总示例快照，未连接真实业务接口')};$('#export').onclick=()=>{
+ const cohort=state.view==='cohort',cutoff=cohort?today:asOf();
+ const list=cohort?cohortList():analysisList().filter(groupRelevant);
+ const headings=['示例订单号','团队','代理','平台','小程序','管理模式','申请时间','当前返现状态','成功打款时间','返现金额',cohort?'本批累计扣回':'本期扣回金额',cohort?'截至当前待扣回':'期末待扣回金额','违规订单'];
+ const records=list.map(o=>{
+  const deducted=cohort?deductedBy(o,cutoff):deductionAmount(o);
+  return [o.id,o.team,o.agent,o.platform,o.app,o.mode,o.applied,statuses[o.state],o.paidAt||'',(o.amount/100).toFixed(2),(deducted/100).toFixed(2),(balance(o,cutoff)/100).toFixed(2),(cohort?violationOf(o)?.date<=cutoff:during(violationOf(o)?.date))?'是':'否'];
+ });
+ const csv=[headings,...records].map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+ const download=document.createElement('a');
+ download.href=url;
+ download.download=`cashback-demo-${state.view}-${state.start}-${state.end}.csv`;
+ download.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast(cohort?'已导出本批申请示例订单':'已导出所选期间示例订单');
+};
+window.addEventListener('resize',()=>renderChart(analysisList()));
+</script>
+<script src="admin.js"></script>
+</body>
+</html>
