@@ -103,10 +103,25 @@ main{padding-top:18px}
  .performance-toolbar{padding-inline:14px}
 }
 </style>
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin.css?v=20261204">
 </head>
 <body>
-<aside class="sidebar"><div class="brand"><div class="brandmark" data-icon="wallet"></div><span>返现管理</span></div><div class="nav-label">运营工作台</div><nav aria-label="返现管理"><button class="nav-item" data-nav="prd" title="PRD 说明"><i data-icon="file"></i><span>PRD 说明</span></button><button class="nav-item active" aria-current="page" data-nav="overview" title="数据概览"><i data-icon="grid"></i><span>数据概览</span></button><button class="nav-item" data-nav="activities" title="返现活动"><i data-icon="gift"></i><span>返现活动</span></button><button class="nav-item" data-nav="applications" title="返现申请"><i data-icon="file"></i><span>返现申请</span></button><button class="nav-item" data-nav="payments" title="打款审核"><i data-icon="wallet"></i><span>打款审核</span></button><button class="nav-item" data-nav="risks" title="风险预警"><i data-icon="shield"></i><span>风险预警</span></button></nav><div class="nav-footer"><strong>运营后台 · 对比版</strong>后台评审原型<br>本地示例，无真实资金操作</div></aside>
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark" data-icon="wallet"></div><span>返现管理</span></div>
+  <nav class="sidebar-docs" aria-label="方案文档">
+    <button class="nav-item" data-nav="prd" title="产品方案（PRD）"><i data-icon="file"></i><span>产品方案（PRD）</span></button>
+    <button class="nav-item" data-nav="tech" title="技术方案"><i data-icon="code"></i><span>技术方案</span></button>
+  </nav>
+  <div class="nav-label" id="workspace-nav-title">返现管理 · 对比版</div>
+  <nav aria-labelledby="workspace-nav-title">
+    <button class="nav-item active" aria-current="page" data-nav="overview" title="数据概览"><i data-icon="grid"></i><span>数据概览</span></button>
+    <button class="nav-item" data-nav="activities" title="返现活动"><i data-icon="gift"></i><span>返现活动</span></button>
+    <button class="nav-item" data-nav="applications" title="返现申请"><i data-icon="file"></i><span>返现申请</span></button>
+    <button class="nav-item" data-nav="payments" title="打款审核"><i data-icon="wallet"></i><span>打款审核</span></button>
+    <button class="nav-item" data-nav="risks" title="风险预警"><i data-icon="shield"></i><span>风险预警</span></button>
+  </nav>
+  <div class="nav-footer"><strong>后台评审原型</strong>本地示例，无真实资金操作</div>
+</aside>
 <div class="workspace"><header class="topbar"><div class="crumb"><i data-icon="menu"></i><span>首页</span><span>/</span><span>返现管理</span><span>/</span><strong id="pageCrumb">数据概览</strong></div><div class="top-right"><span class="badge orange">示例数据</span><div class="avatar">管</div><span>管理员</span></div></header>
 <main id="main" aria-label="数据概览">
 <section class="panel filters" aria-labelledby="filterTitle"><h2 id="filterTitle" class="section-heading">筛选条件</h2><div class="filter-top"><div class="rangebar" id="ranges"><button data-range="today">本日</button><button data-range="yesterday">昨日</button><button data-range="week">近7天</button><button data-range="review" class="active">近45天</button><button data-range="month">本月</button><button data-range="lastmonth">上月</button><button data-range="custom">自定义</button></div><div class="daterange"><i data-icon="calendar"></i><input id="start" type="date" aria-label="开始日期" min="2026-10-01" max="2026-12-02"><span>至</span><input id="end" type="date" aria-label="结束日期" min="2026-10-01" max="2026-12-02"></div></div><div class="filter-bottom"><label class="field">所属团队<select id="team" aria-label="所属团队"><option value="">全部团队</option><option>惠省电商</option><option>芝麻团队</option><option>呆萌团队</option></select></label><label class="field">电商平台<select id="platform" aria-label="电商平台"><option value="">全部平台</option><option>淘宝</option><option>京东</option><option>拼多多</option></select></label><label class="field">管理模式<select id="mode" aria-label="管理模式"><option value="">全部模式</option><option>全托管</option><option>代理管</option></select></label><label class="field">小程序<select id="app" aria-label="小程序"><option value="">全部小程序</option><option>芝麻知妈</option><option>呆萌价</option></select></label><button class="reset" id="reset">重置</button><span class="filter-scope" id="updateTime">示例快照：2026-12-02 14:30 · 北京时间</span></div></section>
@@ -175,7 +190,7 @@ main{padding-top:18px}
 <div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1"><header class="drawer-head"><div><h2 id="drawerTitle"></h2><p class="paneldesc" id="drawerSubtitle"></p></div><button class="close" id="close" aria-label="关闭明细">×</button></header><div class="drawer-body" id="drawerBody"></div><footer class="drawer-footer"><span>示例记录 · 不连接业务接口</span><button class="btn" id="drawerClose">关闭</button></footer></section></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
-const paths={wallet:'M3 6h16v14H3z M3 6V3h13v3 M15 12h6v4h-6z',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',gift:'M3 8h18v4H3z M5 12v9h14v-9 M12 8v13 M12 8C3 9 5 0 9 4l3 4c9 1 7-8 3-4z',file:'M5 3h10l4 4v14H5z M15 3v5h4 M8 12h8 M8 16h6',shield:'M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7z M12 8v5 M12 17h.01',menu:'M4 6h16 M4 12h16 M4 18h16',info:'M12 8h.01 M12 11v6 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',refresh:'M20 8a9 9 0 1 0 1 7 M20 3v5h-5',download:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',calendar:'M4 5h16v16H4z M4 10h16 M8 3v5 M16 3v5'};
+const paths={code:'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',wallet:'M3 6h16v14H3z M3 6V3h13v3 M15 12h6v4h-6z',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',gift:'M3 8h18v4H3z M5 12v9h14v-9 M12 8v13 M12 8C3 9 5 0 9 4l3 4c9 1 7-8 3-4z',file:'M5 3h10l4 4v14H5z M15 3v5h4 M8 12h8 M8 16h6',shield:'M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7z M12 8v5 M12 17h.01',menu:'M4 6h16 M4 12h16 M4 18h16',info:'M12 8h.01 M12 11v6 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',refresh:'M20 8a9 9 0 1 0 1 7 M20 3v5h-5',download:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',calendar:'M4 5h16v16H4z M4 10h16 M8 3v5 M16 3v5'};
 const icon=n=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[n]||paths.info}"/></svg>`;document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 const $=s=>document.querySelector(s),today='2026-12-02',DAY=86400000;
 const day=d=>Date.parse(d+'T00:00:00+08:00');
@@ -211,7 +226,6 @@ const orders=Array.from({length:420},(_,i)=>{
   mode,applied,effective,state,paidAt,settled,clearedAt:paidAt&&settled<=today?settled+' 09:30:00':null,
   queuedAt:state==='review'?effective:null,issueAt:['failed','processing'].includes(state)?attemptDate:null,
   failedAt:state==='failed'?attemptDate:null,amount,price:[1990,4990,1590,3990,1290,2990,1990,2590][i%8],
-  attempts:1+(i%23===1?1:0),
  };
 });
 const payoutTime=o=>o.paidAt?o.paidAt+' 10:40:00':'';
@@ -271,7 +285,7 @@ function stats(list,view='period'){
  return {
   applications:apps.length,
   users:unique(apps.map(o=>o.app+o.user)),
-  attempts:sum(apps,o=>o.attempts),
+  attempts:apps.length,
   effective:sum(eff,o=>o.amount),
   effectiveCount:eff.length,
   paid:sum(paid,o=>o.amount),
@@ -563,7 +577,7 @@ function details(key){
  openDrawer(title,scope,back+applicationDetailsTable(list));
 }
 function definitions(){openDrawer('指标口径与统计说明','返现运营后台 PRD · 统计口径',[
-['各区域时间口径','期间发生统计按各事件发生日汇总，余额截至期末。同批申请追踪按所选期间的申请日期圈定订单，数据、资金趋势、运营表现与导出均追踪至当前。平台已打款的小计包含已扣回和待扣回，子行显示原始打款金额。待办仅统计筛选期间进入待打款或发生异常、当前仍待处理的订单。风险预警按所选期间触发统计。'],['申请订单与申请记录','申请订单数按平台＋订单号去重；记录次数包含失败后重新申请的示例尝试。用户数按小程序分别去重，未假设跨端统一身份。明确失败的旧申请不计为有效申请。'],['新增生效','资格通过，且确认收货满7天、无售后。本原型以申请后2天收货、收货后7天生效生成示例。人工修改不能跳过生效条件。'],['打款与扣回','打款成功以支付宝实际成功结果为准，打款审核通过不等于付款成功。每月21日结算时逐单全额扣回返现垫付款，再发放净收益。扣回与账户余额无关。期间统计按扣款发生日汇总，同批申请按所选申请日期圈定订单后追踪累计扣回；当前待扣回垫付款＝累计成功垫付－累计实际扣回。'],['资金与全额扣回','打款成功同时形成垫付款，合并展示。期初待扣回＋本期新增垫付－本期实际扣回＝期末待扣回。每笔垫付款在结算日一次性全额扣回。已扣回订单与实际扣回金额按同一扣款日期归期。'],['托管模式','资格均由系统自动审核。全托管自动确认，代理管由代理确认。示例记录保存执行时的模式；切换模式不改写旧记录。'],['风险预警','金额预警不阻止打款、不直接拉黑；打款后维权按PRD自动拉黑并保留资金记录。'],['原型边界','示例日期固定在2026年12月2日，所有订单与金额虚构。预警与风险等级为原型演示，使用示例数据。']].map(([t,p])=>`<div class="definition"><h3>${t}</h3><p>${p}</p></div>`).join(''));}
+['各区域时间口径','期间发生统计按各事件发生日汇总，余额截至期末。同批申请追踪按所选期间的申请日期圈定订单，数据、资金趋势、运营表现与导出均追踪至当前。平台已打款的小计包含已扣回和待扣回，子行显示原始打款金额。待办仅统计筛选期间进入待打款或发生异常、当前仍待处理的订单。风险预警按所选期间触发统计。'],['申请订单与申请记录','申请订单数按平台＋订单号去重；记录次数按已创建的申请统计。打款失败后再次提交会被拦截，不增加记录次数。用户数按小程序分别去重，未假设跨端统一身份。明确失败记录保留在申请历史中。用户联系代理，由代理用自己的支付宝直接付款，金额不计入平台打款、垫付或扣回。'],['新增生效','资格通过，且确认收货满7天、无售后。本原型以申请后2天收货、收货后7天生效生成示例。人工修改不能跳过生效条件。'],['打款与扣回','打款成功以支付宝实际成功结果为准，打款审核通过不等于付款成功。每月21日结算时逐单全额扣回返现垫付款，再发放净收益。扣回与账户余额无关。期间统计按扣款发生日汇总，同批申请按所选申请日期圈定订单后追踪累计扣回；当前待扣回垫付款＝累计成功垫付－累计实际扣回。'],['资金与全额扣回','打款成功同时形成垫付款，合并展示。期初待扣回＋本期新增垫付－本期实际扣回＝期末待扣回。每笔垫付款在结算日一次性全额扣回。已扣回订单与实际扣回金额按同一扣款日期归期。'],['托管模式','资格均由系统自动审核。全托管自动确认，代理管由代理确认。示例记录保存执行时的模式；切换模式不改写旧记录。'],['风险预警','金额预警不阻止打款、不直接拉黑；打款后维权按PRD自动拉黑并保留资金记录。'],['原型边界','示例日期固定在2026年12月2日，所有订单与金额虚构。预警与风险等级为原型演示，使用示例数据。']].map(([t,p])=>`<div class="definition"><h3>${t}</h3><p>${p}</p></div>`).join(''));}
 function setRange(k){state.range=k;state.end=today;if(k==='today')state.start=today;else if(k==='yesterday')state.start=state.end=add(today,-1);else if(k==='week')state.start=add(today,-6);else if(k==='review')state.start=add(today,-44);else if(k==='month')state.start='2026-12-01';else if(k==='lastmonth'){state.start='2026-11-01';state.end='2026-11-30';}state.page=1;if(k==='custom'){$('#start').focus();toast('选择开始与结束日期后自动更新');}render();}
 $('#ranges').addEventListener('click',e=>{const b=e.target.closest('[data-range]');if(b)setRange(b.dataset.range)});
 for(const k of ['team','platform','mode','app'])$('#'+k).addEventListener('change',e=>{state[k]=e.target.value;state.page=1;render()});
@@ -615,6 +629,6 @@ $('#definitions').onclick=definitions;$('#refresh').onclick=()=>{render();toast(
 window.addEventListener('resize',()=>renderChart(analysisList()));
 </script>
 <script src="admin-prd.js"></script>
-<script src="admin.js"></script>
+<script src="admin.js?v=20261204"></script>
 </body>
 </html>

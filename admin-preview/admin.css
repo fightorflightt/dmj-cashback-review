@@ -1,7 +1,16 @@
 #admin-page{max-width:none;padding-top:0;--admin-line:#dfe5ed;--admin-tint:#f2f5f8}
+.sidebar{overflow-y:auto}
+.sidebar>div,.sidebar>nav{flex-shrink:0}
+.sidebar-docs{padding:8px 0;border-bottom:1px solid #ffffff19}
 .prd-page{max-width:1440px;margin:20px auto;color:var(--ink)}
 .prd-header,.prd-layout{background:#fff;border:1px solid var(--admin-line);border-radius:6px}
-.prd-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:19px 24px;margin-bottom:14px}
+.prd-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:16px 24px;margin-bottom:14px}
+.doc-diagram{margin:8px 0 20px;border:1px solid var(--admin-line);border-radius:5px;background:#fff;overflow:hidden}
+.doc-diagram-scroll{overflow:auto;padding:10px 6px;text-align:center}
+.doc-diagram img{display:block;max-width:100%;height:auto;margin:auto}
+.doc-diagram figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:#f6f8fb;color:#56667c;font-size:12px}
+.doc-diagram figcaption a{color:#175bb8;white-space:nowrap;text-decoration:none}
+@media(max-width:1250px){.doc-diagram img{min-width:var(--readable-width)}}
 .prd-header h1{font-size:23px;line-height:1.4}
 .prd-header p{margin-top:3px;color:var(--muted);font-size:13px}
 .prd-download,.prd-source{text-decoration:none}
@@ -27,7 +36,7 @@
 .prd-chapter td:first-child{min-width:7em;font-weight:550}
 @media(max-width:1050px){.prd-layout{grid-template-columns:166px minmax(0,1fr)}.prd-nav{padding-inline:8px}}
 @media(max-width:760px){
- .prd-header{align-items:flex-start;flex-wrap:wrap;padding:14px}
+ .prd-header{align-items:flex-start;padding:14px}
  .prd-layout{display:block}
  .prd-nav{position:static;display:flex;overflow-x:auto;white-space:nowrap;align-items:center;border-bottom:1px solid var(--admin-line);padding:8px;gap:2px}
  .prd-nav h2{display:none}

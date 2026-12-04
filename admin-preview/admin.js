@@ -1,7 +1,7 @@
 'use strict';
 
 const adminPage=$('#admin-page');
-const adminTitles={prd:'PRD 说明',activities:'返现活动',applications:'返现申请',payments:'打款审核',risks:'风险预警'};
+const adminTitles={prd:'产品方案（PRD）',tech:'技术方案',activities:'返现活动',applications:'返现申请',payments:'打款审核',risks:'风险预警'};
 const riskTabs={settings:'风险设置',personal:'个人风险',team:'团队风险',violations:'违规记录'};
 const applicationTabs={all:'全部',pending:'待审核',approved:'已通过',rejected:'未通过'};
 const paymentTabs={all:'全部',pending:'待审核',approved:'已通过',rejected:'未通过'};
@@ -116,8 +116,8 @@ function routeAdmin(){
  });
  if(!showAdmin){if(wasAdmin)render();return;}
  currentAdmin=page;
- if(page==='prd'){
-  renderPrd(tab);
+ if(page==='prd'||page==='tech'){
+  renderDocument(page,tab);
   window.scrollTo(0,0);
   return;
  }
@@ -172,20 +172,21 @@ function paginate(list,st,render,columns){
 function panelHead(title,count,right=''){
  return '<div class="admin-panel-head"><div class="admin-panel-title"><h2>'+title+'</h2>'+(count===null?'':'<small>共 '+count+' 条</small>')+'</div>'+right+'</div>';
 }
-function renderPrd(tab){
- const chapters=adminPrd.chapters;
+function renderDocument(page,tab){
+ const doc=adminDocs[page],chapters=doc.chapters;
+ const product=page==='prd';
  const number=Number(tab);
  const index=Number.isInteger(number)&&number>=1&&number<=chapters.length?number-1:0;
  const current=chapters[index];
  const nav=chapters.map((chapter,i)=>
-  '<a href="#prd/'+(i+1)+'"'+(i===index?' aria-current="location"':'')+'>'+esc(chapter.title)+'</a>').join('');
- const related={1:['activities','返现活动'],2:['applications','返现申请'],3:['payments','打款审核'],5:['risks','风险预警'],6:['overview','数据概览']}[index];
+  '<a href="#'+page+'/'+(i+1)+'"'+(i===index?' aria-current="location"':'')+'>'+esc(chapter.title)+'</a>').join('');
+ const related=product&&{1:['activities','返现活动'],2:['applications','返现申请'],3:['payments','打款审核'],5:['risks','风险预警'],6:['overview','数据概览']}[index];
  const relatedLink=related?'<a class="prd-source" href="#'+related[0]+'">打开'+related[1]+' ↗</a>':'';
  const moveFocus=adminPage.contains(document.activeElement);
  adminPage.innerHTML='<section class="prd-page" aria-labelledby="prd-title">'+
-  '<header class="prd-header"><div><h1 id="prd-title">'+esc(adminPrd.title)+'</h1><p>后端开发与联调 · 2026 年 12 月 3 日</p></div>'+
-  '<a class="btn prd-download" download href="PRD-cashback-admin.md">'+icon('download')+'下载完整 PRD</a></header>'+
-  '<div class="prd-layout"><nav class="prd-nav" aria-label="PRD 章节"><h2>文档目录</h2>'+nav+'</nav>'+
+  '<header class="prd-header"><div><h1 id="prd-title">'+esc(doc.title)+'</h1><p>'+(product?'产品需求与验收':'技术评审稿')+' · 2026 年 12 月 4 日</p></div>'+
+  '<a class="btn prd-download" download href="'+doc.file+'">'+icon('download')+(product?'下载完整 PRD':'下载技术方案')+'</a></header>'+
+  '<div class="prd-layout"><nav class="prd-nav" aria-label="'+(product?'PRD':'技术方案')+' 章节"><h2>文档目录</h2>'+nav+'</nav>'+
   '<article class="prd-chapter"><header><h2 tabindex="-1" id="prd-chapter-title">'+esc(current.title)+'</h2>'+relatedLink+'</header>'+
   current.body+'</article></div></section>';
  if(moveFocus)$('#prd-chapter-title').focus({preventScroll:true});
@@ -585,7 +586,8 @@ function auditDialog(order,payment){
  const cashSentAt=payment?confirmedPayoutAt(order):'';
  const approvedRecord='<div class="admin-inline"><strong>审核结果</strong>'+chip('已通过','green')+
   (cashSentAt?chip('支付宝已打款','green')+block('打款时间',cashSentAt)+block('扣回时间',recoveredAt(order)||'—'):
-   chip(order.state==='failed'?'打款失败':'打款结果待确认',order.state==='failed'?'red':'orange'))+'</div>';
+   chip(order.state==='failed'?'打款失败':'打款结果待确认',order.state==='failed'?'red':'orange'))+'</div>'+
+  (order.state==='failed'?'<p class="admin-note">该订单不能再次申请。请用户联系所属代理，由代理用自己的支付宝直接转账。</p>':'');
  const reviewControl=readOnly?approvedRecord:'<div class="admin-inline"><strong>审核状态</strong>'+
   '<label><input type="radio" name="decision" value="approved" '+(approvalLocked?'disabled':current.value!=='rejected'?'checked':'')+'> 同意</label>'+
   '<label><input type="radio" name="decision" value="rejected" '+(current.value==='rejected'?'checked':'')+'> 拒绝</label></div>'+
