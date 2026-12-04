@@ -209,7 +209,9 @@ const products=['贝德美儿童保湿护唇膏','如山婴儿理发器','戴可
 const statuses={waiting:'正常待生效',confirm:'待代理审核',review:'平台待打款',processing:'支付结果未明',paid:'已打款',failed:'打款失败',rejected:'资格未通过',invalid:'订单失效'};
 // Deterministic review fixtures. All amounts are integer cents, never business data.
 const orders=Array.from({length:420},(_,i)=>{
- const age=(i*13)%58,applied=add(today,-age),effective=add(applied,9);
+ const age=(i*13)%58,applied=add(today,-age);
+ const ordered=i===85?add(applied,-3):applied;
+ const received=add(ordered,2),effective=add(received,7);
  const payAfter=12+(Math.floor(i/2)%3),attemptDate=add(applied,payAfter);
  const mode=i%2?'代理管':'全托管';
  let state=age<9?'waiting':age<payAfter?(mode==='代理管'?'confirm':'review'):'paid';
@@ -223,32 +225,27 @@ const orders=Array.from({length:420},(_,i)=>{
  return {
   id:'2026'+String(110000000000+i*137),user:'用户'+String(i%91+1).padStart(3,'0'),team:teams[i%3],agent:agents[i%9],
   product:products[i%8],platform:['淘宝','拼多多','京东'][Math.floor(i/3)%3],app:Math.floor(i/7)%2?'芝麻知妈':'呆萌价',
+  orderedAt:ordered+' 09:16:32',appliedAt:applied+' 10:10:26',
+  receivedAt:received<=today&&state!=='invalid'?received+' 10:42:15':null,
   mode,applied,effective,state,paidAt,settled,clearedAt:paidAt&&settled<=today?settled+' 09:30:00':null,
   queuedAt:state==='review'?effective:null,issueAt:['failed','processing'].includes(state)?attemptDate:null,
-  failedAt:state==='failed'?attemptDate:null,amount,price:[1990,4990,1590,3990,1290,2990,1990,2590][i%8],
+  failedAt:state==='failed'?attemptDate:null,invalidAt:state==='invalid'?applied+' 14:23:00':null,
+  amount,price:[1990,4990,1590,3990,1290,2990,1990,2590][i%8],
  };
 });
+// Show a personal streak without exceeding the personal daily limit in the demo.
+for(const index of [385,220,193])orders[index].user='用户092';
 const payoutTime=o=>o.paidAt?o.paidAt+' 10:40:00':'';
 const activityViolationExample=orders.find(o=>o.product===products[0]&&o.platform==='淘宝'&&o.team===teams[0]&&o.clearedAt);
-function refundHistory(o,index){
- if(!o.paidAt)return [];
- const date=o.paidAt;
- const event=(id,openedAt,refundedAt,cents,status='refunded')=>({id:o.id+'-'+id,openedAt,refundedAt,cents,status,reason:'维权退款'});
- if(index%37===0||o===activityViolationExample){
-  const amount=Math.round(o.price*.6);
-  return [event(1,date+' 13:05:00',date+' 16:15:00',amount),event(2,date+' 13:05:00',date+' 17:40:00',o.price-amount)];
- }
- if(index%41===0)return [event(1,date+' 13:05:00','',0,'pending')];
- if(index%43===0)return [event(1,date+' 08:20:00',date+' 09:00:00',o.price)];
- return [];
-}
-orders.forEach((o,i)=>{o.refunds=refundHistory(o,i);});
+orders.forEach((o,i)=>{
+ if(!o.paidAt||(i%37!==0&&o!==activityViolationExample))return;
+ const day=o.paidAt<today?add(o.paidAt,1):today;
+ o.invalidAt=day+' 17:40:00';
+ o.refundCents=o.price;
+});
 function violationOf(o){
- const paid=payoutTime(o);
- if(!paid)return null;
- const refunds=(o.refunds||[]).filter(r=>r.status==='refunded'&&r.openedAt>paid&&r.refundedAt>=r.openedAt&&r.refundedAt.slice(0,10)<=today&&r.cents>0).sort((a,b)=>a.refundedAt.localeCompare(b.refundedAt));
- if(!refunds.length)return null;
- return {o,refunds,date:refunds[0].refundedAt.slice(0,10),cents:sum(refunds,r=>r.cents)};
+ const date=o.invalidAt?.slice(0,10);
+ return o.paidAt&&date&&date<=today?{o,date}:null;
 }
 const clearedDate=o=>o.clearedAt?.slice(0,10);
 function recoveredAt(order){
@@ -267,7 +264,13 @@ const during=d=>Boolean(d&&d>=state.start&&d<=state.end);
 const asOf=()=>state.end;
 const analysisList=()=>dimension();
 const cohortList=()=>dimension().filter(o=>during(o.applied));
-const effectiveDate=o=>!['rejected','invalid'].includes(o.state)?o.effective:null;
+const hasOpenAftersale=o=>Boolean(o.aftersaleStartedOn&&(!o.aftersaleResolvedOn||o.aftersaleResolvedOn>today));
+function effectiveDate(o){
+ if(['rejected','invalid'].includes(o.state))return null;
+ if(!o.aftersaleStartedOn||o.aftersaleStartedOn>o.effective)return o.effective;
+ if(hasOpenAftersale(o))return null;
+ return o.aftersaleResolvedOn>o.effective?o.aftersaleResolvedOn:o.effective;
+}
 const scopeDescription=()=>`各事件发生时间 ${state.start} 至 ${state.end}，余额截至 ${state.end}`;
 const deductionAmount=o=>during(clearedDate(o))?o.amount:0;
 function groupRelevant(o){return during(o.applied)||during(effectiveDate(o))||during(o.paidAt)||during(clearedDate(o))||during(violationOf(o)?.date)||balance(o,state.end)>0;}
@@ -373,7 +376,7 @@ function selectRows(key,list){
  }
  list??=analysisList();
  const event=d=>during(d);
- switch(key){case'applications':return list.filter(o=>during(o.applied));case'qualified':return list.filter(o=>o.state!=='rejected'&&event(o.applied));case'effective':return list.filter(o=>event(effectiveDate(o)));case'paid':return list.filter(o=>event(o.paidAt));case'deducted':case'cleared':return list.filter(o=>event(clearedDate(o)));case'opening':return list.filter(o=>balance(o,add(state.start,-1))>0);case'balance':return list.filter(o=>balance(o,asOf())>0);case'paymentissues':return list.filter(o=>during(o.issueAt));case'review':return list.filter(o=>during(o.queuedAt)&&reviewStatus(o,true).value==='pending'&&reviewStatus(o,false).value==='approved');case'failed':return list.filter(o=>during(o.failedAt));case'dispute':return list.filter(o=>during(violationOf(o)?.date));default:return list.filter(o=>o.state===key);}
+ switch(key){case'applications':return list.filter(o=>during(o.applied));case'qualified':return list.filter(o=>o.state!=='rejected'&&event(o.applied));case'effective':return list.filter(o=>event(effectiveDate(o)));case'paid':return list.filter(o=>event(o.paidAt));case'deducted':case'cleared':return list.filter(o=>event(clearedDate(o)));case'opening':return list.filter(o=>balance(o,add(state.start,-1))>0);case'balance':return list.filter(o=>balance(o,asOf())>0);case'paymentissues':return list.filter(o=>during(o.issueAt));case'review':return list.filter(o=>during(o.queuedAt)&&reviewStatus(o,true).value==='pending'&&canSubmitPayment(o));case'failed':return list.filter(o=>during(o.failedAt));case'dispute':return list.filter(o=>during(violationOf(o)?.date));default:return list.filter(o=>o.state===key);}
 }
 function trendLimit(values,minimum){
  const maximum=Math.max(minimum,...values);
@@ -577,7 +580,7 @@ function details(key){
  openDrawer(title,scope,back+applicationDetailsTable(list));
 }
 function definitions(){openDrawer('指标口径与统计说明','返现运营后台 PRD · 统计口径',[
-['各区域时间口径','期间发生统计按各事件发生日汇总，余额截至期末。同批申请追踪按所选期间的申请日期圈定订单，数据、资金趋势、运营表现与导出均追踪至当前。平台已打款的小计包含已扣回和待扣回，子行显示原始打款金额。待办仅统计筛选期间进入待打款或发生异常、当前仍待处理的订单。风险预警按所选期间触发统计。'],['申请订单与申请记录','申请订单数按平台＋订单号去重；记录次数按已创建的申请统计。打款失败后再次提交会被拦截，不增加记录次数。用户数按小程序分别去重，未假设跨端统一身份。明确失败记录保留在申请历史中。用户联系代理，由代理用自己的支付宝直接付款，金额不计入平台打款、垫付或扣回。'],['新增生效','资格通过，且确认收货满7天、无售后。本原型以申请后2天收货、收货后7天生效生成示例。人工修改不能跳过生效条件。'],['打款与扣回','打款成功以支付宝实际成功结果为准，打款审核通过不等于付款成功。每月21日结算时逐单全额扣回返现垫付款，再发放净收益。扣回与账户余额无关。期间统计按扣款发生日汇总，同批申请按所选申请日期圈定订单后追踪累计扣回；当前待扣回垫付款＝累计成功垫付－累计实际扣回。'],['资金与全额扣回','打款成功同时形成垫付款，合并展示。期初待扣回＋本期新增垫付－本期实际扣回＝期末待扣回。每笔垫付款在结算日一次性全额扣回。已扣回订单与实际扣回金额按同一扣款日期归期。'],['托管模式','资格均由系统自动审核。全托管自动确认，代理管由代理确认。示例记录保存执行时的模式；切换模式不改写旧记录。'],['风险预警','金额预警不阻止打款、不直接拉黑；打款后维权按PRD自动拉黑并保留资金记录。'],['原型边界','示例日期固定在2026年12月2日，所有订单与金额虚构。预警与风险等级为原型演示，使用示例数据。']].map(([t,p])=>`<div class="definition"><h3>${t}</h3><p>${p}</p></div>`).join(''));}
+['各区域时间口径','期间发生统计按各事件发生日汇总，余额截至期末。同批申请追踪按所选期间的申请日期圈定订单，数据、资金趋势、运营表现与导出均追踪至当前。平台已打款的小计包含已扣回和待扣回，子行显示原始打款金额。待办仅统计筛选期间进入待打款或发生异常、当前仍待处理的订单。风险预警按所选期间触发统计，已打款的维权订单按失效日期统计。'],['申请订单与申请记录','申请订单数按平台＋订单号去重；记录次数按已创建的申请统计，包含收货后提交并自动拒绝的申请。打款失败后再次提交会被拦截，不增加记录次数。用户数按小程序分别去重，未假设跨端统一身份。明确失败记录保留在申请历史中。用户联系代理，由代理用自己的支付宝直接付款，金额不计入平台打款、垫付或扣回。'],['新增生效','资格通过，且确认收货满7天、无售后。售后关闭后，订单恢复正常即可继续原流程。人工修改不能跳过生效条件。'],['打款与扣回','打款成功以支付宝实际成功结果为准，打款审核通过不等于付款成功。每月21日结算时逐单全额扣回返现垫付款，再发放净收益。扣回与账户余额无关。期间统计按扣款发生日汇总，同批申请按所选申请日期圈定订单后追踪累计扣回；当前待扣回垫付款＝累计成功垫付－累计实际扣回。'],['资金与全额扣回','打款成功同时形成垫付款，合并展示。期初待扣回＋本期新增垫付－本期实际扣回＝期末待扣回。每笔垫付款在结算日一次性全额扣回。已扣回订单与实际扣回金额按同一扣款日期归期。'],['托管模式','资格均由系统自动审核。全托管自动确认，代理管由代理确认。示例记录保存执行时的模式；切换模式不改写旧记录。'],['风险预警','金额预警不阻止打款、不直接拉黑；打款后维权按PRD自动拉黑并保留资金记录。'],['原型边界','示例日期固定在2026年12月2日，所有订单与金额虚构。预警与风险等级为原型演示，使用示例数据。']].map(([t,p])=>`<div class="definition"><h3>${t}</h3><p>${p}</p></div>`).join(''));}
 function setRange(k){state.range=k;state.end=today;if(k==='today')state.start=today;else if(k==='yesterday')state.start=state.end=add(today,-1);else if(k==='week')state.start=add(today,-6);else if(k==='review')state.start=add(today,-44);else if(k==='month')state.start='2026-12-01';else if(k==='lastmonth'){state.start='2026-11-01';state.end='2026-11-30';}state.page=1;if(k==='custom'){$('#start').focus();toast('选择开始与结束日期后自动更新');}render();}
 $('#ranges').addEventListener('click',e=>{const b=e.target.closest('[data-range]');if(b)setRange(b.dataset.range)});
 for(const k of ['team','platform','mode','app'])$('#'+k).addEventListener('change',e=>{state[k]=e.target.value;state.page=1;render()});
@@ -628,7 +631,7 @@ $('#definitions').onclick=definitions;$('#refresh').onclick=()=>{render();toast(
 };
 window.addEventListener('resize',()=>renderChart(analysisList()));
 </script>
-<script src="admin-prd.js"></script>
-<script src="admin.js?v=20261204"></script>
+<script src="admin-prd.js?v=20261204-6"></script>
+<script src="admin.js?v=20261204-6"></script>
 </body>
 </html>

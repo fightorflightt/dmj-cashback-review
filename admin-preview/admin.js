@@ -9,6 +9,8 @@ const paymentDateBases={applied:'申请时间',queued:'进入待打款日期',is
 const paymentDateValue={applied:'applied',queued:'queuedAt',issue:'issueAt'};
 const violationOptions={yes:'仅违规',no:'未违规'};
 const applicationColumns=['用户信息','返现活动','订单信息','申请信息'];
+const expiredApplicationReason='申请时间已过期，请咨询群主';
+const isLateApplication=order=>Boolean(order.receivedAt&&order.appliedAt>=order.receivedAt);
 const reviewState=new Map();
 const activityOffsets=[0,74,148,222,296,370,444,518,592,666];
 const platformForActivity=['淘宝','淘宝','拼多多','拼多多','拼多多','拼多多','京东','拼多多','淘宝','京东'];
@@ -196,7 +198,25 @@ function renderAdmin(){
  const body=currentAdmin==='activities'?activityPage():currentAdmin==='risks'?riskPage():reviewPage(currentAdmin==='payments');
  adminPage.innerHTML='<div class="admin-breadcrumb"><button data-admin-action="home">首页</button><strong>'+adminTitles[currentAdmin]+'</strong></div>'+tabs+body;
 }
-function activityStatus(a){return a.orderEnd<today?'已结束':a.orderStart>today?'未开始':'活动中';}
+const activitySnapshotTime=today+'T14:30:00';
+const localSeconds=value=>value.length===16?value+':00':value;
+const activityStartAt=a=>localSeconds(a.orderStartTime||a.orderStart+'T00:00:00');
+function activityEndAt(a){
+ const configured=localSeconds(a.orderEndTime||a.orderEnd+'T23:59:59');
+ return a.offShelfAt&&a.offShelfAt<configured?a.offShelfAt:configured;
+}
+function activityStatus(a){
+ if(activityEndAt(a)<=activitySnapshotTime)return '已结束';
+ return activityStartAt(a)>activitySnapshotTime?'未开始':'活动中';
+}
+const activityRules=a=>a.ranges.map(r=>[r.min,r.max,r.value].map(Number).join(':')).sort().join('/');
+function conflictingActivity(draft){
+ const earliest=activityStartAt(draft),latest=activityEndAt(draft),rules=activityRules(draft);
+ return activities.find(a=>{
+  if(a.id===draft.id||a.platform!==draft.platform||a.photo!==draft.photo||a.team!==draft.team||activityRules(a)!==rules)return false;
+  return [earliest,activityStartAt(a)].sort().at(-1)<=[latest,activityEndAt(a)].sort()[0];
+ });
+}
 function activityOrders(a){
  const title=!a.newActivity&&activityProducts[a.photo];
  return title?orders.filter(o=>o.product===title&&o.platform===a.platform&&o.team===a.team):[];
@@ -208,11 +228,12 @@ function activityPage(){
  const head=['状态','商品信息','返现信息','时间信息','数据','活动上架','显示','操作'];
  const {body,footer}=paginate(list,st,a=>{
   const found=activityOrders(a),status=activityStatus(a);
+  const listedEnd=a.offShelfAt?activityEndAt(a).replace('T',' '):a.orderEnd;
   const approved=found.filter(o=>!['rejected','invalid'].includes(o.state));
   const effective=approved.filter(o=>effectiveDate(o)<=today);
   const shelf='<button class="admin-switch" role="switch" aria-label="活动上架" aria-checked="'+a.shelf+'" data-admin-action="shelf" data-id="'+a.id+'"></button>';
   const visible='<button class="admin-switch" role="switch" aria-label="显示活动" aria-checked="'+a.visible+'" data-admin-action="visible" data-id="'+a.id+'"></button>';
-  return '<tr><td>'+chip(status,status==='活动中'?'green':'')+'</td><td><div class="admin-product">'+photo(a.photo)+'<div>'+platformChip(a.platform)+'<span class="admin-name" title="'+esc(a.title)+'">'+esc(a.title)+'</span><br><span class="admin-muted">券后价 </span><b>'+yuan(a.price/100)+'</b></div></div></td><td><span class="admin-muted">返现金额 </span><b class="admin-amount">'+esc(a.displayAmount||yuan(a.amount/100))+'</b><br><span class="admin-muted">所属团队 </span>'+esc(a.team)+'</td><td><span class="admin-muted">下单时间 </span>'+a.orderStart+' 至 '+a.orderEnd+'<br><span class="admin-muted">创建时间 </span>'+a.created+'</td><td><div class="admin-row-data"><span>申请量 '+found.length+'</span><span>审核通过 '+approved.length+'</span><span>已生效 '+effective.length+'</span><span>已打款（元） '+adminMoney(sum(found.filter(paidBySnapshot),o=>o.amount))+'</span><span>违规量 '+found.filter(violationOf).length+'</span><span>已扣回（元） '+adminMoney(sum(found,o=>deductedBy(o,today)))+'</span></div></td><td>'+shelf+'</td><td>'+visible+'</td><td>'+action('编辑','edit-activity',a.id)+action('记录','activity-orders',a.id)+action('删除','delete-activity',a.id,'danger')+'</td></tr>';
+  return '<tr><td>'+chip(status,status==='活动中'?'green':'')+'</td><td><div class="admin-product">'+photo(a.photo)+'<div>'+platformChip(a.platform)+'<span class="admin-name" title="'+esc(a.title)+'">'+esc(a.title)+'</span><br><span class="admin-muted">券后价 </span><b>'+yuan(a.price/100)+'</b></div></div></td><td><span class="admin-muted">返现金额 </span><b class="admin-amount">'+esc(a.displayAmount||yuan(a.amount/100))+'</b><br><span class="admin-muted">所属团队 </span>'+esc(a.team)+'</td><td><span class="admin-muted">下单时间 </span>'+a.orderStart+' 至 '+listedEnd+'<br><span class="admin-muted">创建时间 </span>'+a.created+'</td><td><div class="admin-row-data"><span>申请量 '+found.length+'</span><span>审核通过 '+approved.length+'</span><span>已生效 '+effective.length+'</span><span>已打款（元） '+adminMoney(sum(found.filter(paidBySnapshot),o=>o.amount))+'</span><span>违规量 '+found.filter(violationOf).length+'</span><span>已扣回（元） '+adminMoney(sum(found,o=>deductedBy(o,today)))+'</span></div></td><td>'+shelf+'</td><td>'+visible+'</td><td>'+action('编辑','edit-activity',a.id)+action('记录','activity-orders',a.id)+action('删除','delete-activity',a.id,'danger')+'</td></tr>';
  },head.length);
  return filterBar(fields)+'<section class="admin-panel">'+panelHead('活动列表',list.length,'<button class="btn primary" data-admin-action="create-activity">＋ 创建活动</button>')+adminTable(head,body)+footer+'</section>';
 }
@@ -223,26 +244,24 @@ const reviewStatus=(order,payment)=>{
   if(order.payoutRejection)return {value:'rejected',note:order.payoutRejection};
   return {value:order.state==='review'?'pending':'approved',note:''};
  }
+ if(isLateApplication(order))return {value:'rejected',note:expiredApplicationReason};
  if(['rejected','invalid'].includes(order.state))return {value:'rejected',note:'订单异常'};
  return {value:order.state==='waiting'&&adminMeta.get(order.id).index%7===0?'pending':'approved',note:''};
 };
-function receiptTime(order){
- const received=add(order.effective,-7);
- return received<=today&&order.state!=='invalid'?received:'';
+function canSubmitPayment(order){
+ const effective=effectiveDate(order);
+ return order.state==='review'&&!order.invalidAt&&!hasOpenAftersale(order)&&Boolean(effective&&effective<=today)&&reviewStatus(order,false).value==='approved';
 }
 function invalidTime(order){
- const violation=violationOf(order);
- if(violation&&violation.cents>=order.price)return violation.refunds.at(-1).refundedAt;
- if(order.state==='invalid')return order.applied+' 14:23:00';
- return '';
+ return order.invalidAt||'';
 }
 function orderStatus(order){
  if(invalidTime(order))return ['已失效','red'];
  if(order.paidAt&&order.settled<=today)return ['已结算','blue'];
- return receiptTime(order)?['已收货','green']:['已付款','orange'];
+ return order.receivedAt?['已收货','green']:['已付款','orange'];
 }
 function applicationApprovalLocked(order){
- return reviewStatus(order,false).value==='rejected'&&Boolean(receiptTime(order)||invalidTime(order));
+ return reviewStatus(order,false).value==='rejected'&&Boolean(order.receivedAt||invalidTime(order));
 }
 const reviewTones={pending:'orange',approved:'green',rejected:'red'};
 function agentReview(order){
@@ -264,8 +283,9 @@ function payoutRisk(order,events){
  return events.filter(e=>e.date===anchor&&e.entity===riskEntity(order,e.type));
 }
 function payoutRiskLevel(events){
- if(events.length>=3||(events.length===2&&events.some(event=>event.rule==='streak')))return '高风险';
- return previewRiskLevels[events.length];
+ if(events.some(event=>event.type==='user'&&event.rule==='daily'))return '高风险';
+ if(events.some(event=>event.type==='user'&&event.rule==='streak'))return '中风险';
+ return events.length?'低风险':'无风险';
 }
 function pendingRiskExamples(){
  const events=adminRiskEvents();
@@ -276,7 +296,7 @@ function pendingRiskExamples(){
   // Use the historical risk assessment for a separate unpaid order in the preview.
   const id='202611990000000'+i;
   adminMeta.set(id,{...adminMeta.get(reference.id)});
-  return [{...reference,id,state:'review',paidAt:null,clearedAt:null,riskDate:reference.paidAt,refunds:[]}];
+  return [{...reference,id,state:'review',paidAt:null,clearedAt:null,invalidAt:null,refundCents:null,riskDate:reference.paidAt}];
  });
 }
 const rejectedPaymentExamples=orders.filter(o=>o.state==='review').slice(0,2).map((reference,i)=>{
@@ -299,25 +319,25 @@ function activityInfo(o){
   chip(o.mode,'blue')+chip(shortApp(o)+'小程序');
 }
 function orderAmounts(order){
- const commission=Math.round(order.price*.26), subsidy=100, gift=Math.round(order.price*.12);
+ const commission=Math.round(order.price*.26), subsidy=100, gift=Math.round(order.price*.12), cashback=order.amount;
+ const profit=commission+subsidy-gift-cashback;
  const show=cents=>yuan(cents/100);
- return {commission:show(commission),subsidy:show(subsidy),gift:show(gift),profit:show(commission+subsidy-gift)};
+ return {commission:show(commission),subsidy:show(subsidy),gift:show(gift),cashback:show(cashback),profit:(profit<0?'−':'')+show(Math.abs(profit))};
 }
 function profitBreakdown(amounts){
- return '<span class="admin-profit-breakdown">（佣金'+amounts.commission+' + 补贴'+amounts.subsidy+' − 礼金'+amounts.gift+'）</span>';
+ return '<span class="admin-profit-breakdown">（佣金'+amounts.commission+' + 补贴'+amounts.subsidy+' − 礼金'+amounts.gift+' − 返现'+amounts.cashback+'）</span>';
 }
 function orderTimeline(order,payment){
  const invalid=invalidTime(order);
- const receipt=receiptTime(order);
  const effective=effectiveDate(order);
  const events=[
-  ['下单',order.applied+' 09:16:32'],
-  ['收货',receipt?receipt+' 10:42:15':'—'],
+  ['下单',order.orderedAt],
+  ['收货',order.receivedAt||'—'],
   ['生效',effective&&effective<=today?effective+' 10:42:15':'—'],
  ];
- if(payment)events.push(['申请',order.applied+' 10:10:26']);
+ if(payment)events.push(['申请',order.appliedAt]);
  if(invalid)events.push(['失效',invalid]);
- return events.map(([label,at])=>[payment?label:label+'时间',at]);
+ return events;
 }
 const confirmedPayoutAt=order=>payoutTime(order)||reviewStatus(order,true).paidAt||'';
 const matchesViolation=(order,value)=>!value||Boolean(violationOf(order))===(value==='yes');
@@ -334,9 +354,7 @@ function orderInfo(o,payment){
  const events=orderTimeline(o,payment);
  const timeline=events.map(([label,at])=>'<span class="admin-order-event"><span class="admin-muted">'+label+' </span>'+at+'</span>').join('');
  return platformChip(o.platform)+'<b>'+o.id+'</b>　'+chip(status,tone)+'<br><span class="admin-muted">实付款 </span>'+yuan(o.price/100)+
-  (payment?'<br>'+profit+profitBreakdown(amounts)+'<br>'+owner:'　'+profit+'<br><span class="admin-muted">佣金 </span>'+amounts.commission+
-   '　<span class="admin-muted">补贴 </span>'+amounts.subsidy+'　'+owner)+
-  '<br>'+timeline;
+  '<br>'+profit+profitBreakdown(amounts)+'<br>'+owner+'<br>'+timeline;
 }
 function contains(value,query){return String(value||'').toLowerCase().includes(String(query||'').trim().toLowerCase());}
 function showReviewExamples(list,examples){
@@ -347,8 +365,9 @@ function applicationInfo(order){
  const meta=adminMeta.get(order.id),review=reviewStatus(order,false),agent=agentReview(order);
  const effective=effectiveDate(order);
  const label=review.value==='approved'?'已通过 · '+(effective&&effective<=today?'已生效':'待生效'):applicationTabs[review.value];
- return chip('支付宝','blue')+meta.nick[0]+'* / '+meta.account+'<br><span class="admin-muted">申请时间 </span>'+order.applied+' 10:10:26'+
+ return chip('支付宝','blue')+meta.nick[0]+'* / '+meta.account+'<br><span class="admin-muted">申请时间 </span>'+order.appliedAt+
   '<br><span class="admin-muted">申请状态 </span>'+chip(label,reviewTones[review.value])+
+  (review.value==='rejected'&&review.note?' <span class="admin-muted">'+esc(review.note)+'</span>':'')+
   (violationOf(order)?chip('违规','red'):'')+'<br><span class="admin-muted">代理审核 </span>'+chip(agent.label,agent.tone)+
   '<br><span class="admin-muted" title="代理审核完成时间">审核时间 </span>'+agent.at;
 }
@@ -394,7 +413,7 @@ function reviewPage(payment){
  if(!payment)fields.push(searchField('商品名','product','请输入商品名',f.product));
  let list=(payment?adminReviewOrders:orders).filter(o=>{
   const meta=adminMeta.get(o.id);
-  const eligibleForPayment=['paid','failed','processing'].includes(o.state)||(o.state==='review'&&reviewStatus(o,false).value==='approved');
+  const eligibleForPayment=['paid','failed','processing'].includes(o.state)||canSubmitPayment(o);
   const matchesDate=(!(f.start||f.end)&&dateKey==='applied')||isInRange(o[dateKey],f);
   const matchesResult=!f.paymentResult||(f.paymentResult==='issues'?Boolean(o.issueAt):o.state===f.paymentResult);
   const matchesRecovery=!f.recovery||(f.recovery==='yes'?Boolean(recoveredAt(o)):Boolean(confirmedPayoutAt(o))&&!recoveredAt(o));
@@ -414,7 +433,9 @@ function reviewPage(payment){
    const orderSamples=['已付款','已收货','已结算','已失效'].map(status=>o=>orderStatus(o)[0]===status&&
     (status==='已失效'||reviewStatus(o,false).value!=='rejected'));
    const agentSamples=['审核中','未通过','已通过'].map(label=>o=>agentReview(o).label===label);
-   list=showReviewExamples(list,[...orderSamples,...agentSamples,violationOf]);
+   list=showReviewExamples(list,[...orderSamples,...agentSamples,violationOf,isLateApplication]);
+  }else if(!payment&&currentTab==='rejected'){
+   list=showReviewExamples(list,[isLateApplication]);
   }
  }
  const head=payment?['风险等级','用户信息','支付宝','返现活动','申请信息','打款扣回','备注','操作']:[...applicationColumns,'操作'];
@@ -424,7 +445,7 @@ function reviewPage(payment){
    const violation=violationOf(o);
    const issue=o.issueAt?chip(o.state==='failed'?'明确失败':'结果待核实',o.state==='failed'?'red':'orange')+'<br><span class="admin-muted">'+o.issueAt+'</span>':'';
    const note=violation?chip('违规','red')+'<span class="admin-muted">打款后维权退款</span>':issue||(review.note?'<b class="admin-amount">'+esc(review.note)+'</b>':'—');
-   return '<tr><td>'+chip(level,levelTone[level])+'</td><td>'+formatUser(o)+'</td><td>'+meta.nick[0]+'*<br><span class="admin-muted">'+meta.account+'</span></td><td>'+activityInfo(o)+'</td><td>'+orderInfo(o,true)+'</td><td>'+paymentTimes(o)+'</td><td>'+note+'</td><td>'+action(review.value==='pending'?'审核':'记录','audit-payment',o.id)+'</td></tr>';
+   return '<tr><td>'+chip(level,levelTone[level])+'</td><td>'+formatUser(o,true)+'</td><td>'+meta.nick[0]+'*<br><span class="admin-muted">'+meta.account+'</span></td><td>'+activityInfo(o)+'</td><td>'+orderInfo(o,true)+'</td><td>'+paymentTimes(o)+'</td><td>'+note+'</td><td>'+action(review.value==='pending'?'审核':'记录','audit-payment',o.id)+'</td></tr>';
   }
   return applicationRow(o,true);
  },head.length);
@@ -461,21 +482,21 @@ function riskSettingsPage(){
 }
 function violationPage(st){
  const f=st.filters;
- const fields=[searchField('订单号','order','请输入订单号',f.order),searchField('用户','q','输入昵称或手机号',f.q),...dimensionFields(f),dateField('退款时间',f)];
+ const fields=[searchField('订单号','order','请输入订单号',f.order),searchField('用户','q','输入昵称或手机号',f.q),...dimensionFields(f),dateField('失效日期',f)];
  const list=orders.map(violationOf).filter(Boolean).filter(({o,date})=>{
   const meta=adminMeta.get(o.id);
   return matchesDimensions(o,f)&&isInRange(date,f)&&contains(o.id,f.order)&&(!f.q||contains(meta.nick,f.q)||contains(meta.phone,f.q));
- }).sort((a,b)=>b.refunds[0].refundedAt.localeCompare(a.refunds[0].refundedAt));
+ }).sort((a,b)=>b.o.invalidAt.localeCompare(a.o.invalidAt));
  const head=['订单信息','用户信息','所属团队','已付返现','打款时间','扣回时间','商品退款金额','失效时间'];
- const {body,footer}=paginate(list,st,({o,cents})=>
+ const {body,footer}=paginate(list,st,({o})=>
   '<tr><td>'+platformChip(o.platform)+'<b>'+o.id+'</b><br><span class="admin-muted">'+esc(o.product)+'</span></td>'+
   '<td>'+formatUser(o)+'</td><td>'+esc(o.team)+'</td><td class="admin-amount">'+yuan(o.amount/100)+'</td>'+
   '<td>'+orDash(confirmedPayoutAt(o))+'</td><td>'+orDash(recoveredAt(o))+'</td>'+
-  '<td>'+yuan(cents/100)+'</td><td>'+orDash(invalidTime(o))+'</td></tr>',head.length);
+  '<td>'+(o.refundCents==null?'—':yuan(o.refundCents/100))+'</td><td>'+esc(o.invalidAt)+'</td></tr>',head.length);
  const totals='<div class="admin-violation-totals" aria-label="筛选结果资金汇总">'+
   '<span>总打款 <strong id="violations-total-paid">'+yuan(sum(list,({o})=>o.amount)/100)+'</strong></span>'+
   '<span>总扣回 <strong id="violations-total-recovered">'+yuan(sum(list,({o})=>deductedBy(o,today))/100)+'</strong></span></div>';
- const info='<div class="admin-info"><span>返现打款成功后发起维权并退款成功。按订单合并，以首次退款成功时间筛选。</span></div>';
+ const info='<div class="admin-info"><span>已打款且有失效时间的订单，按失效日期统计。</span></div>';
  return filterBar(fields)+info+'<section class="admin-panel admin-violations">'+panelHead('打款后维权退款订单',list.length,totals)+adminTable(head,body)+footer+'</section>';
 }
 
@@ -511,11 +532,11 @@ function activityDialog(existing){
  let selected=existing||null;
  const draft=existing||{orderStart:today,orderEnd:add(today,7),ranges:[{min:'20.00',max:'50.00',value:'1.00'},{min:'50.01',max:'100.00',value:'3.00'}]};
  const orderStart=draft.orderStartTime||draft.orderStart+'T00:00';
- const orderEnd=draft.orderEndTime||draft.orderEnd+'T23:59';
+ const orderEnd=draft.offShelfAt?activityEndAt(draft):draft.orderEndTime||draft.orderEnd+'T23:59';
  const orderDates=formRow('下单时间','<div class="admin-inline">'+
   '<input required type="datetime-local" class="admin-control" name="order-start" aria-label="下单时间开始" value="'+esc(orderStart)+'"><span>至</span>'+
-  '<input required type="datetime-local" class="admin-control" name="order-end" aria-label="下单时间结束" value="'+esc(orderEnd)+'"></div>'+
-  '<small class="admin-muted">符合活动条件的订单，确认收货前可申请返现。</small>');
+  '<input required type="datetime-local" step="1" class="admin-control" name="order-end" aria-label="下单时间结束" value="'+esc(orderEnd)+'"></div>'+
+  '<small class="admin-muted">相同活动的下单时段不能重叠。活动提前下架时，以实际下架时间为结束时间。收货后提交申请，系统会自动拒绝。</small>');
  const verified=selected?activityPreview(selected):'<span class="admin-muted">确认商品后显示商品信息</span>';
  openAdminDialog(existing?'编辑返现活动':'创建返现活动',
   formRow('商品口令／链接','<div class="admin-inline"><input class="admin-control" name="productLink" aria-label="商品口令或链接" placeholder="粘贴电商平台商品口令或链接" value="'+esc(existing?.productLink||'')+'">'+
@@ -535,14 +556,17 @@ function activityDialog(existing){
    const sorted=[...ranges].sort((a,b)=>Number(a.min)-Number(b.min));
    if(sorted.some((r,i)=>i>0&&Number(r.min)<Number(sorted[i-1].max)))return adminMessage('实付成交额区间不可重叠。');
    const orderStartTime=form.get('order-start'),orderEndTime=form.get('order-end');
-   if(orderStartTime>orderEndTime)return adminMessage('下单结束时间需晚于或等于开始时间。');
+   if(localSeconds(orderStartTime)>localSeconds(orderEndTime))return adminMessage('下单结束时间需晚于或等于开始时间。');
    const displayAmount=form.get('displayAmount').trim();
    const data={...selected,id:existing?.id||Math.max(0,...activities.map(a=>a.id))+1,
     amount:Math.round(Number(ranges[0].value)*100),displayAmount,ranges,
     orderStartTime,orderEndTime,
     orderStart:orderStartTime.slice(0,10),orderEnd:orderEndTime.slice(0,10),created:existing?.created||today,
     visible:form.has('visible'),shelf:form.has('shelf'),newActivity:!existing||existing.newActivity,
+    offShelfAt:existing?.offShelfAt||(existing?.shelf&&!form.has('shelf')?activitySnapshotTime:null),
    };
+   const conflict=conflictingActivity(data);
+   if(conflict)return adminMessage('与「'+conflict.title+'」的下单时段重叠，无法保存相同活动。');
    if(existing)Object.assign(existing,data);else activities.unshift(data);
    toast(existing?'已保存示例活动':'已创建示例活动');
   },'提交');
@@ -594,24 +618,24 @@ function auditDialog(order,payment){
   (approvalLocked?'<p class="admin-note">订单'+status+'，拒绝后无法改为通过。</p>':'')+
   '<label class="admin-reason" '+(current.value==='rejected'?'':'hidden')+'><span>拒绝原因</span><input class="admin-control" name="reason" maxlength="100" value="'+esc(current.note)+'" placeholder="请输入拒绝原因"></label>';
  const user=esc(meta.nick)+' / '+meta.invite;
- const note=violation?auditBlock('违规记录',chip('违规','red')+'打款后维权退款　'+block('商品退款',yuan(violation.cents/100))+'　'+action('查看违规明细','violation-detail',order.id)):'';
- const paymentAmounts=block('预估利润',amounts.profit)+profitBreakdown(amounts);
- const applicationAmounts=block('预估利润',amounts.profit)+block('佣金',amounts.commission)+block('补贴',amounts.subsidy);
+ const note=violation?auditBlock('违规记录',chip('违规','red')+'打款后维权退款　'+block('失效时间',order.invalidAt)):'';
+ const profitDetails=block('预估利润',amounts.profit)+profitBreakdown(amounts);
  const timeline=orderTimeline(order,payment).map(([label,at])=>block(label,at)).join('');
  openAdminDialog(payment?(readOnly?'返现打款记录':'返现打款审核'):'审核返现申请',
   reviewControl+auditRisk(order)+note+
   auditBlock('用户信息','<div class="admin-audit-values"><span>'+chip('芝麻','blue')+user+'</span><span>'+chip('呆萌','orange')+user+'</span>'+
-   block('手机号',meta.phone)+(payment?block('支付宝',esc(meta.account)):'')+'</div>')+
+   block('手机号',meta.phone)+block('支付宝',esc(meta.account))+'</div>')+
   auditBlock('返现活动','<div class="admin-product">'+photo(imageIndex)+'<div>'+esc(order.product)+'<br>'+
    '<div class="admin-audit-values">'+block('返现金额',yuan(order.amount/100))+block('所属团队',esc(order.team))+block('小程序',chip(shortApp(order),'blue'))+'</div></div></div>')+
   auditBlock('订单信息','<div class="admin-audit-values">'+block('平台',platformChip(order.platform))+block('订单号',order.id)+block('平台订单状态',chip(status,tone))+'</div>'+
-   '<div class="admin-audit-values">'+block('实付款',yuan(order.price/100))+(payment?paymentAmounts:applicationAmounts)+
+   '<div class="admin-audit-values">'+block('实付款',yuan(order.price/100))+profitDetails+
    block('订单直属',esc(order.agent)+' / '+meta.agentInvite)+'</div><div class="admin-audit-values">'+timeline+'</div>'),
   readOnly?null:form=>{
    if(payment&&reviewStatus(order,true).value==='approved')return adminMessage('这笔订单已通过打款审核。');
    const value=String(form.get('decision')),note=String(form.get('reason')||'').trim();
    if(value!=='approved'&&value!=='rejected')return adminMessage('请选择审核结果。');
    if(!payment&&value==='approved'&&applicationApprovalLocked(order))return adminMessage('订单'+status+'，拒绝后无法改为通过。');
+   if(payment&&value==='approved'&&!canSubmitPayment(order))return adminMessage('订单恢复正常并符合打款条件后可继续审核。');
    if(value==='rejected'&&!note)return adminMessage('请输入拒绝原因。');
    const record={value,note:value==='rejected'?note:''};
    if(payment&&value==='approved')record.paidAt=today+' 16:25:00';
@@ -648,19 +672,6 @@ function riskDetail(lookup){
   adminTable(['统计日期','成功打款金额','单日限额','超出金额','连续预警金额','单日金额达标'],daily.join(''))+
   '<h3 class="admin-detail-heading">关联打款订单</h3>'+recordTable(event.list,today,true));
 }
-function violationDetail(order){
- const item=violationOf(order);
- if(!item)return;
- const body=item.refunds.map(refund=>'<tr><td>'+esc(refund.id)+'</td><td>'+esc(refund.reason)+'</td><td>'+refund.openedAt+
-  '</td><td>'+refund.refundedAt+'</td><td class="admin-amount">'+yuan(refund.cents/100)+'</td></tr>').join('');
- openAdminDialog('违规订单明细',
-  auditBlock('订单信息',platformChip(order.platform)+'<b>'+esc(order.id)+'</b>　'+esc(order.product)+
-   '<br>'+esc(adminMeta.get(order.id).nick)+'　<span class="admin-muted">'+esc(order.team)+'</span>')+
-  auditBlock('返现打款','已付返现 <b>'+yuan(order.amount/100)+'</b>　成功时间 '+payoutTime(order))+
-  '<h3 class="admin-detail-heading">维权退款明细 · '+item.refunds.length+' 笔 · 商品退款 '+yuan(item.cents/100)+'</h3>'+
-  adminTable(['退款单号','退款类型','维权发起时间','退款成功时间','商品退款金额'],body,'admin-refund-table'));
-}
-
 function resetAdminFilters(){
  const st=adminState();
  st.filters={};st.page=1;
@@ -720,7 +731,11 @@ function adminActions(button){
   case 'activity-orders':
    if(selected)showActivityRecords(selected);
    break;
-  case 'shelf':if(selected){selected.shelf=!selected.shelf;renderAdmin();}break;
+  case 'shelf':if(selected){
+   if(selected.shelf&&!selected.offShelfAt)selected.offShelfAt=activitySnapshotTime;
+   selected.shelf=!selected.shelf;
+   renderAdmin();
+  }break;
   case 'visible':if(selected){selected.visible=!selected.visible;renderAdmin();}break;
   case 'close-dialog':adminDialog.close();break;
   case 'add-range':adminDialog.querySelector('#admin-ranges').insertAdjacentHTML('beforeend',rangeRow());break;
@@ -731,7 +746,6 @@ function adminActions(button){
   case 'audit-application':if(order)auditDialog(order,false);break;
   case 'audit-payment':if(order)auditDialog(order,true);break;
   case 'risk-detail':riskDetail(id);break;
-  case 'violation-detail':if(order)violationDetail(order);break;
  }
 }
 
