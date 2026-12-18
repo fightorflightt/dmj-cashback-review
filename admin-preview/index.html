@@ -103,7 +103,7 @@ main{padding-top:18px}
  .performance-toolbar{padding-inline:14px}
 }
 </style>
-<link rel="stylesheet" href="admin.css?v=20261204">
+<link rel="stylesheet" href="admin.css?v=20261218">
 </head>
 <body>
 <aside class="sidebar">
@@ -122,7 +122,7 @@ main{padding-top:18px}
   </nav>
   <div class="nav-footer"><strong>后台评审原型</strong>本地示例，无真实资金操作</div>
 </aside>
-<div class="workspace"><header class="topbar"><div class="crumb"><i data-icon="menu"></i><span>首页</span><span>/</span><span>返现管理</span><span>/</span><strong id="pageCrumb">数据概览</strong></div><div class="top-right"><span class="badge orange">示例数据</span><div class="avatar">管</div><span>管理员</span></div></header>
+<div class="workspace"><header class="topbar"><div class="crumb"><button id="nav-toggle" type="button" aria-label="收起侧栏" aria-expanded="true" data-icon="menu"></button><a href="#overview">首页</a><span>/</span><span>返现管理</span><span>/</span><strong id="pageCrumb">数据概览</strong></div><div class="top-right"><span class="badge orange">示例数据</span><div class="avatar">管</div><span>管理员</span></div></header>
 <main id="main" aria-label="数据概览">
 <section class="panel filters" aria-labelledby="filterTitle"><h2 id="filterTitle" class="section-heading">筛选条件</h2><div class="filter-top"><div class="rangebar" id="ranges"><button data-range="today">本日</button><button data-range="yesterday">昨日</button><button data-range="week">近7天</button><button data-range="review" class="active">近45天</button><button data-range="month">本月</button><button data-range="lastmonth">上月</button><button data-range="custom">自定义</button></div><div class="daterange"><i data-icon="calendar"></i><input id="start" type="date" aria-label="开始日期" min="2026-10-01" max="2026-12-02"><span>至</span><input id="end" type="date" aria-label="结束日期" min="2026-10-01" max="2026-12-02"></div></div><div class="filter-bottom"><label class="field">所属团队<select id="team" aria-label="所属团队"><option value="">全部团队</option><option>惠省电商</option><option>芝麻团队</option><option>呆萌团队</option></select></label><label class="field">电商平台<select id="platform" aria-label="电商平台"><option value="">全部平台</option><option>淘宝</option><option>京东</option><option>拼多多</option></select></label><label class="field">管理模式<select id="mode" aria-label="管理模式"><option value="">全部模式</option><option>全托管</option><option>代理管</option></select></label><label class="field">小程序<select id="app" aria-label="小程序"><option value="">全部小程序</option><option>芝麻知妈</option><option>呆萌价</option></select></label><button class="reset" id="reset">重置</button><span class="filter-scope" id="updateTime">示例快照：2026-12-02 14:30 · 北京时间</span></div></section>
 <section class="panel attention" aria-labelledby="attentionTitle">
@@ -632,6 +632,6 @@ $('#definitions').onclick=definitions;$('#refresh').onclick=()=>{render();toast(
 window.addEventListener('resize',()=>renderChart(analysisList()));
 </script>
 <script src="admin-prd.js?v=20261204-6"></script>
-<script src="admin.js?v=20261204-6"></script>
+<script src="admin.js?v=20261218"></script>
 </body>
 </html>

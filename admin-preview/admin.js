@@ -104,10 +104,15 @@ function goAdmin(page,tab='',filters){
  location.hash=hash;
 }
 function routeAdmin(){
+ listResize.disconnect();
  const [path,query='']=location.hash.slice(1).split('?');
  const [page,tab]=path.split('/');
  const showAdmin=Object.hasOwn(adminTitles,page);
  const wasAdmin=!adminPage.hidden;
+ const isList=['applications','payments','activities'].includes(page)||
+  (page==='risks'&&Object.hasOwn(riskTabs,tab)&&tab!=='settings');
+ if(isList)document.body.dataset.list=page;
+ else delete document.body.dataset.list;
  $('#main').hidden=showAdmin;
  adminPage.hidden=!showAdmin;
  $('#pageCrumb').textContent=showAdmin?adminTitles[page]:'数据概览';
@@ -160,6 +165,11 @@ const platformField=f=>selectField('平台','platform',choice(platforms),f.platf
 function filterBar(fields){
  return '<form class="admin-filters" id="admin-filter">'+fields.join('')+'<div class="admin-actions"><button type="button" class="btn" data-admin-action="reset">重置</button><button class="btn primary" type="submit">查询</button></div></form>';
 }
+function filterToggle(){
+ const active=Object.entries(adminState().filters).filter(([k,v])=>k!=='violation'&&!(k==='dateBasis'&&v==='applied')).length;
+ return '<button type="button" class="filter-toggle" data-admin-action="filters" aria-controls="admin-filter" aria-expanded="true">'+
+  '<span class="expand-label">展开筛选</span><span class="collapse-label">收起筛选</span>'+(active?' ('+active+')':'')+'</button>';
+}
 const adminTabs=items=>'<div class="admin-tabs" role="group" aria-label="列表分类">'+Object.entries(items).map(([key,label])=>
  '<button type="button" data-admin-tab="'+key+'" aria-pressed="'+(key===currentTab)+'">'+label+'</button>').join('')+'</div>';
 const adminTable=(head,body,css='')=>'<div class="table-wrap"><table class="admin-table '+css+'"><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
@@ -168,7 +178,12 @@ function paginate(list,st,render,columns){
  st.page=Math.min(st.page,pages);
  const start=(st.page-1)*st.size;
  const body=list.slice(start,start+st.size).map(render).join('')||'<tr><td class="admin-empty" colspan="'+columns+'">暂无符合条件的记录</td></tr>';
- const footer='<div class="admin-pager"><span>共 '+list.length+' 条</span><button data-admin-action="previous" aria-label="上一页" '+(st.page===1?'disabled':'')+'>‹</button><button class="current" disabled>'+st.page+'</button><button data-admin-action="next" aria-label="下一页" '+(st.page===pages?'disabled':'')+'>›</button><label><select class="admin-control" id="admin-size" aria-label="每页条数">'+[10,20,50].map(n=>'<option '+(st.size===n?'selected':'')+'>'+n+'</option>').join('')+'</select> 条/页</label></div>';
+ const first=Math.max(1,Math.min(st.page-2,pages-4));
+ const numbers=Array.from({length:Math.min(5,pages)},(_,i)=>{
+  const n=first+i;
+  return '<button data-admin-action="page" data-id="'+n+'" '+(n===st.page?'class="current" aria-current="page"':'')+'>'+n+'</button>';
+ }).join('');
+ const footer='<div class="admin-pager"><span>共 '+list.length+' 条</span><span class="page-total">第 '+st.page+' / '+pages+' 页</span><button data-admin-action="previous" aria-label="上一页" '+(st.page===1?'disabled':'')+'>‹</button>'+numbers+'<button data-admin-action="next" aria-label="下一页" '+(st.page===pages?'disabled':'')+'>›</button><label><select class="admin-control" id="admin-size" aria-label="每页条数">'+[10,20,50].map(n=>'<option '+(st.size===n?'selected':'')+'>'+n+'</option>').join('')+'</select> 条/页</label></div>';
  return {body,footer};
 }
 function panelHead(title,count,right=''){
@@ -193,10 +208,66 @@ function renderDocument(page,tab){
   current.body+'</article></div></section>';
  if(moveFocus)$('#prd-chapter-title').focus({preventScroll:true});
 }
-function renderAdmin(){
+const navToggle=$('#nav-toggle');
+function setCompactNav(collapsed){
+ document.body.classList.toggle('compact-nav',collapsed);
+ navToggle.setAttribute('aria-expanded',String(!collapsed));
+ navToggle.setAttribute('aria-label',collapsed?'展开侧栏':'收起侧栏');
+}
+navToggle.addEventListener('click',()=>setCompactNav(!document.body.classList.contains('compact-nav')));
+if(matchMedia('(min-width: 1101px) and (max-width: 1340px)').matches)setCompactNav(true);
+const collapsedFilters=new Map();
+function setFilterVisibility(collapsed){
+ const form=adminPage.querySelector('#admin-filter');
+ form.hidden=collapsed;
+ adminPage.querySelector('.filter-toggle').setAttribute('aria-expanded',String(!collapsed));
+}
+// Keep horizontal navigation visible even on systems that hide native scrollbars.
+const listResize=new ResizeObserver(entries=>{
+ for(const {target:wrap} of entries){
+  const slider=wrap.nextElementSibling;
+  if(!slider)continue;
+  const overflow=wrap.scrollWidth-wrap.clientWidth;
+  slider.hidden=overflow<=1;
+  if(!slider.hidden){
+   slider.max=overflow;
+   slider.value=wrap.scrollLeft;
+   slider.style.setProperty('--thumb',100*wrap.clientWidth/wrap.scrollWidth+'%');
+  }
+ }
+});
+function enableHorizontalScroll(wrap){
+ const slider=document.createElement('input');
+ slider.type='range';
+ slider.className='table-scroll';
+ slider.setAttribute('aria-label','横向滚动表格');
+ slider.hidden=true;
+ wrap.after(slider);
+ slider.addEventListener('input',()=>{wrap.scrollLeft=slider.valueAsNumber;});
+ wrap.addEventListener('scroll',()=>{if(!slider.hidden)slider.value=wrap.scrollLeft;},{passive:true});
+ listResize.observe(wrap);
+}
+function renderAdmin(keepPosition=false){
+ listResize.disconnect();
+ const old=keepPosition&&adminPage.querySelector('.table-wrap');
+ const previous=old&&{left:old.scrollLeft,top:old.scrollTop};
  const tabs=currentAdmin==='risks'?'<div class="admin-risk-nav">'+adminTabs(riskTabs)+'</div>':'';
  const body=currentAdmin==='activities'?activityPage():currentAdmin==='risks'?riskPage():reviewPage(currentAdmin==='payments');
- adminPage.innerHTML='<div class="admin-breadcrumb"><button data-admin-action="home">首页</button><strong>'+adminTitles[currentAdmin]+'</strong></div>'+tabs+body;
+ adminPage.innerHTML=tabs+body;
+ const panel=adminPage.querySelector('section.admin-panel');
+ if(!panel)return;
+ const bar=panel.querySelector('.admin-panel-head,.admin-tabline');
+ bar.insertAdjacentHTML('beforeend',filterToggle());
+ setFilterVisibility(collapsedFilters.get(currentAdmin)??matchMedia('(max-width: 830px), (max-height: 600px)').matches);
+ const wrap=panel.querySelector('.table-wrap');
+ wrap.tabIndex=0;
+ wrap.setAttribute('aria-label',adminTitles[currentAdmin]+'列表');
+ const table=wrap.querySelector('table');
+ table.querySelectorAll('tbody td:not(.admin-empty)').forEach(cell=>{
+  cell.dataset.label=table.rows[0].cells[cell.cellIndex].textContent;
+ });
+ enableHorizontalScroll(wrap);
+ if(previous)wrap.scrollTo(previous);
 }
 const activitySnapshotTime=today+'T14:30:00';
 const localSeconds=value=>value.length===16?value+':00':value;
@@ -353,26 +424,32 @@ function orderInfo(o,payment){
  const owner='<span class="admin-muted">订单直属 </span>'+esc(o.agent)+' / '+adminMeta.get(o.id).agentInvite;
  const events=orderTimeline(o,payment);
  const timeline=events.map(([label,at])=>'<span class="admin-order-event"><span class="admin-muted">'+label+' </span>'+at+'</span>').join('');
- return platformChip(o.platform)+'<b>'+o.id+'</b>　'+chip(status,tone)+'<br><span class="admin-muted">实付款 </span>'+yuan(o.price/100)+
-  '<br>'+profit+profitBreakdown(amounts)+'<br>'+owner+'<br>'+timeline;
+ return '<div class="order-head">'+platformChip(o.platform)+'<b>'+o.id+'</b> '+chip(status,tone)+'</div>'+
+  '<div class="order-summary"><span><span class="admin-muted">实付款 </span>'+yuan(o.price/100)+'</span><span>'+owner+'</span><span>'+profit+'</span></div>'+
+  profitBreakdown(amounts)+'<div class="order-events">'+timeline+'</div>';
 }
 function contains(value,query){return String(value||'').toLowerCase().includes(String(query||'').trim().toLowerCase());}
 function showReviewExamples(list,examples){
  const featured=new Set(examples.map(match=>list.find(match)).filter(Boolean));
  return [...featured,...list.filter(order=>!featured.has(order))];
 }
+function accountLabel(order){
+ const meta=adminMeta.get(order.id);
+ return chip('支付宝','blue')+esc(meta.nick[0])+'* / '+esc(meta.account);
+}
 function applicationInfo(order){
- const meta=adminMeta.get(order.id),review=reviewStatus(order,false),agent=agentReview(order);
+ const review=reviewStatus(order,false),agent=agentReview(order);
  const effective=effectiveDate(order);
  const label=review.value==='approved'?'已通过 · '+(effective&&effective<=today?'已生效':'待生效'):applicationTabs[review.value];
- return chip('支付宝','blue')+meta.nick[0]+'* / '+meta.account+'<br><span class="admin-muted">申请时间 </span>'+order.appliedAt+
+ return '<span class="inline-account">'+accountLabel(order)+'<br></span><span class="admin-muted">申请时间 </span>'+order.appliedAt+
   '<br><span class="admin-muted">申请状态 </span>'+chip(label,reviewTones[review.value])+
   (review.value==='rejected'&&review.note?' <span class="admin-muted">'+esc(review.note)+'</span>':'')+
   (violationOf(order)?chip('违规','red'):'')+'<br><span class="admin-muted">代理审核 </span>'+chip(agent.label,agent.tone)+
   '<br><span class="admin-muted" title="代理审核完成时间">审核时间 </span>'+agent.at;
 }
 function applicationRow(order,includeAction){
- return '<tr><td>'+formatUser(order,true)+'</td><td>'+activityInfo(order)+'</td><td>'+orderInfo(order,false)+'</td><td>'+applicationInfo(order)+
+ const pinned=includeAction?'<span class="pinned-account">'+accountLabel(order)+'</span>':'';
+ return '<tr><td>'+formatUser(order,true)+pinned+'</td><td>'+activityInfo(order)+'</td><td>'+orderInfo(order,false)+'</td><td>'+applicationInfo(order)+
   (includeAction?'</td><td>'+action('修改','audit-application',order.id):paymentTimes(order,true))+'</td></tr>';
 }
 function applicationDetailsTable(list){
@@ -444,7 +521,7 @@ function reviewPage(payment){
   if(payment){
    const violation=violationOf(o);
    const issue=o.issueAt?chip(o.state==='failed'?'明确失败':'结果待核实',o.state==='failed'?'red':'orange')+'<br><span class="admin-muted">'+o.issueAt+'</span>':'';
-   const note=violation?chip('违规','red')+'<span class="admin-muted">打款后维权退款</span>':issue||(review.note?'<b class="admin-amount">'+esc(review.note)+'</b>':'—');
+   const note=violation?chip('违规','red')+'<span class="admin-muted">打款后维权退款</span>':issue||(review.note?'<b class="review-note" title="'+esc(review.note)+'">'+esc(review.note)+'</b>':'—');
    return '<tr><td>'+chip(level,levelTone[level])+'</td><td>'+formatUser(o,true)+'</td><td>'+meta.nick[0]+'*<br><span class="admin-muted">'+meta.account+'</span></td><td>'+activityInfo(o)+'</td><td>'+orderInfo(o,true)+'</td><td>'+paymentTimes(o)+'</td><td>'+note+'</td><td>'+action(review.value==='pending'?'审核':'记录','audit-payment',o.id)+'</td></tr>';
   }
   return applicationRow(o,true);
@@ -715,7 +792,13 @@ function adminActions(button){
  const selected=activities.find(a=>String(a.id)===id);
  const order=adminReviewOrders.find(o=>o.id===id);
  switch(button.dataset.adminAction){
-  case 'home':goAdmin('overview');break;
+  case 'filters':{
+   const collapsed=button.getAttribute('aria-expanded')==='true';
+   collapsedFilters.set(currentAdmin,collapsed);
+   setFilterVisibility(collapsed);
+   break;
+  }
+  case 'page':if(st.page!==Number(id)){st.page=Number(id);renderAdmin();}break;
   case 'reset':resetAdminFilters();break;
   case 'toggle-violations':toggleReviewViolations();break;
   case 'next':st.page++;renderAdmin();break;
@@ -734,9 +817,9 @@ function adminActions(button){
   case 'shelf':if(selected){
    if(selected.shelf&&!selected.offShelfAt)selected.offShelfAt=activitySnapshotTime;
    selected.shelf=!selected.shelf;
-   renderAdmin();
+   renderAdmin(true);
   }break;
-  case 'visible':if(selected){selected.visible=!selected.visible;renderAdmin();}break;
+  case 'visible':if(selected){selected.visible=!selected.visible;renderAdmin(true);}break;
   case 'close-dialog':adminDialog.close();break;
   case 'add-range':adminDialog.querySelector('#admin-ranges').insertAdjacentHTML('beforeend',rangeRow());break;
   case 'remove-range':
@@ -777,7 +860,7 @@ document.addEventListener('submit',event=>{
  event.preventDefault();
  const form=new FormData(event.target);
  if(id==='admin-modal-form'){
-  if(modalSubmit&&modalSubmit(form)!==false){adminDialog.close();renderAdmin();}
+  if(modalSubmit&&modalSubmit(form)!==false){adminDialog.close();renderAdmin(true);}
  }else if(id==='risk-settings'){
   saveAdminSettings(form);
  }else{
